@@ -12,6 +12,7 @@ use App\Models\RequestMessage;
 use App\Models\ServiceRequest;
 use App\Models\User;
 use App\Support\JalaliDate;
+use App\Support\StaffDisplayName;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
@@ -27,20 +28,20 @@ class RequestTimeline
     public const RELATIONS = [
         'customer',
         'requestType',
-        'currentOwner',
+        'currentOwner.roles',
         'currentUnit',
-        'statusHistories.changer',
-        'assignments.fromUser',
-        'assignments.toUser',
+        'statusHistories.changer.roles',
+        'assignments.fromUser.roles',
+        'assignments.toUser.roles',
         'assignments.fromUnit',
         'assignments.toUnit',
-        'messages.sender',
+        'messages.sender.roles',
         'messages.customer',
-        'attachments.uploadedBy',
-        'approvalDecisions.decider',
-        'inventoryAllocations.allocator',
-        'inventoryAllocations.canceller',
-        'views.user',
+        'attachments.uploadedBy.roles',
+        'approvalDecisions.decider.roles',
+        'inventoryAllocations.allocator.roles',
+        'inventoryAllocations.canceller.roles',
+        'views.user.roles',
     ];
 
     public static function load(ServiceRequest $request): ServiceRequest
@@ -64,9 +65,10 @@ class RequestTimeline
     /**
      * @return array<string, mixed>
      */
-    public static function header(ServiceRequest $request): array
+    public static function header(ServiceRequest $request, ?User $viewer = null): array
     {
         self::load($request);
+        $viewer ??= auth()->user();
 
         $due = $request->due_at;
         $overdue = $request->isOverdue();
@@ -86,7 +88,7 @@ class RequestTimeline
             'type' => $request->requestType?->name,
             'customer' => $request->customer?->full_name,
             'product' => $request->product_name,
-            'owner' => $request->currentOwner?->name,
+            'owner' => StaffDisplayName::for($request->currentOwner, $viewer, 'بدون مسئول'),
             'unit' => $request->currentUnit?->name,
             'submitted' => JalaliDate::format($request->submitted_at),
             'submittedAgo' => $request->submitted_at?->locale('fa')->diffForHumans(),
@@ -166,18 +168,20 @@ class RequestTimeline
 
             $events->push(self::event($history->created_at, 'status', 'heroicon-o-arrow-path', self::statusColor($history->to_status),
                 'وضعیت: '.$history->to_status->label(),
-                $history->changer?->name ?? 'سامانه',
+                $history->changer ? StaffDisplayName::for($history->changer, $viewer, 'سامانه') : 'سامانه',
                 $history->reason,
                 [$history->from_status->label().' ← '.$history->to_status->label()],
             ));
         }
 
         foreach ($request->assignments as $assignment) {
-            $target = $assignment->toUser?->name ?? ($assignment->toUnit ? 'واحد '.$assignment->toUnit->name : '—');
+            $target = $assignment->toUser
+                ? StaffDisplayName::for($assignment->toUser, $viewer)
+                : ($assignment->toUnit ? 'واحد '.$assignment->toUnit->name : '—');
 
             $events->push(self::event($assignment->created_at, 'assignment', 'heroicon-o-arrows-right-left', 'info',
                 $assignment->assignment_type->label().' به '.$target,
-                $assignment->fromUser?->name ?? 'سامانه',
+                $assignment->fromUser ? StaffDisplayName::for($assignment->fromUser, $viewer, 'سامانه') : 'سامانه',
                 trim(collect([
                     $assignment->reason ? 'دلیل: '.$assignment->reason : null,
                     $assignment->instructions ? 'دستور: '.$assignment->instructions : null,
@@ -197,7 +201,7 @@ class RequestTimeline
             if ($assignment->completed_at && $assignment->status === AssignmentStatus::Completed) {
                 $events->push(self::event($assignment->completed_at, 'completion', 'heroicon-o-check-badge', 'success',
                     'کارشناسی تکمیل شد',
-                    $assignment->toUser?->name,
+                    $assignment->toUser ? StaffDisplayName::for($assignment->toUser, $viewer) : null,
                     $assignment->completion_summary,
                     [],
                 ));
@@ -216,7 +220,9 @@ class RequestTimeline
                 default => 'gray',
             },
                 $message->message_type->label(),
-                $message->sender?->name ?? $message->customer?->full_name ?? 'مشتری',
+                $message->sender
+                    ? StaffDisplayName::for($message->sender, $viewer)
+                    : ($message->customer?->full_name ?? 'مشتری'),
                 $message->body,
                 [$message->visibility->label()],
             ));
@@ -225,7 +231,9 @@ class RequestTimeline
         foreach ($request->attachments as $attachment) {
             $events->push(self::event($attachment->created_at, 'attachment', 'heroicon-o-paper-clip', 'gray',
                 'مدرک بارگذاری شد: '.$attachment->original_name,
-                $attachment->uploadedBy?->name ?? $request->customer?->full_name ?? 'مشتری',
+                $attachment->uploadedBy
+                    ? StaffDisplayName::for($attachment->uploadedBy, $viewer)
+                    : ($request->customer?->full_name ?? 'مشتری'),
                 null,
                 [$attachment->category->label()],
                 route('staff.attachments.show', $attachment),
@@ -237,7 +245,7 @@ class RequestTimeline
 
             $events->push(self::event($decision->created_at, 'approval', $approved ? 'heroicon-o-shield-check' : 'heroicon-o-arrow-uturn-left', $approved ? 'success' : 'danger',
                 $decision->decision->label(),
-                $decision->decider?->name,
+                $decision->decider ? StaffDisplayName::for($decision->decider, $viewer) : null,
                 $decision->reason,
                 [],
             ));
@@ -246,7 +254,7 @@ class RequestTimeline
         foreach ($request->inventoryAllocations as $allocation) {
             $events->push(self::event($allocation->created_at, 'inventory', 'heroicon-o-archive-box-arrow-down', 'success',
                 'ارجاع کالا از انبار: '.$allocation->product_name_snapshot,
-                $allocation->allocator?->name,
+                $allocation->allocator ? StaffDisplayName::for($allocation->allocator, $viewer) : null,
                 $allocation->note,
                 [$allocation->product_code_snapshot, $allocation->warehouse_name_snapshot],
             ));
@@ -254,7 +262,7 @@ class RequestTimeline
             if ($allocation->cancelled_at) {
                 $events->push(self::event($allocation->cancelled_at, 'inventory', 'heroicon-o-x-circle', 'danger',
                     'لغو ارجاع کالا: '.$allocation->product_name_snapshot,
-                    $allocation->canceller?->name,
+                    $allocation->canceller ? StaffDisplayName::for($allocation->canceller, $viewer) : null,
                     $allocation->cancel_reason,
                     [],
                 ));

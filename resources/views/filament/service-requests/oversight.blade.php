@@ -2,8 +2,10 @@
     use App\Enums\ApprovalDecisionType;
     use App\Filament\Support\RequestTimeline;
     use App\Support\JalaliDate;
+    use App\Support\StaffDisplayName;
 
     $request = RequestTimeline::load($getRecord());
+    $viewer = auth()->user();
     $decisions = $request->approvalDecisions->sortByDesc('id')->values();
     $views = $request->views->sortByDesc('last_viewed_at')->values();
 @endphp
@@ -19,7 +21,7 @@
             <div class="mt-4 border-s-4 ps-3 {{ $approved ? 'border-emerald-500' : 'border-rose-500' }}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span @class(['rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset', RequestTimeline::tone($approved ? 'success' : 'danger')])>{{ $decision->decision->label() }}</span>
-                    <span class="text-xs text-slate-500"><span dir="ltr">{{ JalaliDate::format($decision->created_at) }}</span> • {{ $decision->decider?->name ?? '—' }}</span>
+                    <span class="text-xs text-slate-500"><span dir="ltr">{{ JalaliDate::format($decision->created_at) }}</span> • {{ StaffDisplayName::for($decision->decider, $viewer) }}</span>
                 </div>
                 <p class="mt-2 whitespace-pre-line text-sm text-slate-700 dark:text-slate-300">{{ $decision->reason }}</p>
             </div>
@@ -36,10 +38,10 @@
         @forelse ($views as $view)
             <div class="mt-4 flex items-center justify-between gap-3 text-sm">
                 <div class="flex items-center gap-3">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">{{ mb_substr($view->user?->name ?? '?', 0, 1) }}</span>
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">{{ StaffDisplayName::initial($view->user, $viewer) }}</span>
                     <div>
-                        <p class="font-medium text-slate-900 dark:text-white">{{ $view->user?->name ?? '—' }}</p>
-                        <p class="text-xs text-slate-500">{{ $view->kind === 'assignee' ? 'مسئول مأموریت' : 'کارشناس یا ناظر' }}</p>
+                        <p class="font-medium text-slate-900 dark:text-white">{{ StaffDisplayName::for($view->user, $viewer) }}</p>
+                        <p class="text-xs text-slate-500">{{ $view->kind === 'assignee' ? 'مسئول مأموریت' : ($view->user ? StaffDisplayName::roleLabelFor($view->user) : 'کارشناس یا ناظر') }}</p>
                     </div>
                 </div>
                 <div class="text-end text-xs text-slate-500">

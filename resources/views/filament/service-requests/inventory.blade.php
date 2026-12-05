@@ -1,7 +1,9 @@
 @php
     use App\Filament\Support\RequestTimeline;
     use App\Support\JalaliDate;
+    use App\Support\StaffDisplayName;
 
+    $viewer = auth()->user();
     $allocations = RequestTimeline::load($getRecord())->inventoryAllocations->sortByDesc('id')->values();
 @endphp
 
@@ -29,7 +31,7 @@
                 </span>
             </div>
             <p class="mt-3 text-xs text-slate-500">
-                ارجاع توسط <span class="font-semibold text-slate-700 dark:text-slate-300">{{ $allocation->allocator?->name ?? '—' }}</span>
+                ارجاع توسط <span class="font-semibold text-slate-700 dark:text-slate-300">{{ StaffDisplayName::for($allocation->allocator, $viewer) }}</span>
                 • <span dir="ltr">{{ JalaliDate::format($allocation->created_at) }}</span>
             </p>
             @if ($allocation->note)
@@ -37,7 +39,7 @@
             @endif
             @unless ($active)
                 <p class="mt-2 text-xs text-rose-600 dark:text-rose-400">
-                    لغو توسط {{ $allocation->canceller?->name ?? '—' }} در <span dir="ltr">{{ JalaliDate::format($allocation->cancelled_at) }}</span>: {{ $allocation->cancel_reason }}
+                    لغو توسط {{ StaffDisplayName::for($allocation->canceller, $viewer) }} در <span dir="ltr">{{ JalaliDate::format($allocation->cancelled_at) }}</span>: {{ $allocation->cancel_reason }}
                 </p>
             @endunless
         </div>
