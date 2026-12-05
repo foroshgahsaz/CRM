@@ -2,7 +2,9 @@
     use App\Enums\AssignmentStatus;
     use App\Filament\Support\RequestTimeline;
     use App\Support\JalaliDate;
+    use App\Support\StaffDisplayName;
 
+    $viewer = auth()->user();
     $assignments = RequestTimeline::load($getRecord())->assignments->sortByDesc('id')->values();
 @endphp
 
@@ -19,8 +21,12 @@
                     AssignmentStatus::Cancelled => 'danger',
                     default => 'gray',
                 };
-                $from = $assignment->fromUser?->name ?? $assignment->fromUnit?->name ?? 'سامانه';
-                $to = $assignment->toUser?->name ?? ($assignment->toUnit ? 'واحد '.$assignment->toUnit->name : '—');
+                $from = $assignment->fromUser
+                    ? StaffDisplayName::for($assignment->fromUser, $viewer)
+                    : ($assignment->fromUnit?->name ?? 'سامانه');
+                $to = $assignment->toUser
+                    ? StaffDisplayName::for($assignment->toUser, $viewer)
+                    : ($assignment->toUnit ? 'واحد '.$assignment->toUnit->name : '—');
             @endphp
             <li @class([
                 'rounded-2xl bg-white p-5 shadow-sm ring-1 dark:bg-gray-900',

@@ -1,7 +1,7 @@
 @php
     use App\Filament\Support\RequestTimeline;
 
-    $h = RequestTimeline::header($getRecord());
+    $h = RequestTimeline::header($getRecord(), auth()->user());
 @endphp
 
 <div class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-950/5 dark:bg-gray-900 dark:ring-white/10">

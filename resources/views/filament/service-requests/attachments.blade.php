@@ -80,7 +80,7 @@
                     <span class="block truncate text-sm font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-white" dir="auto">{{ $attachment->original_name }}</span>
                     <span class="mt-1 block text-xs text-slate-500">{{ $attachment->category->label() }} • {{ RequestTimeline::fileSize($attachment->size) }}</span>
                     <span class="mt-1 block text-xs text-slate-500">
-                        {{ $attachment->uploadedBy?->name ?? $request->customer?->full_name ?? 'مشتری' }}
+                        {{ $attachment->uploadedBy ? \App\Support\StaffDisplayName::for($attachment->uploadedBy, auth()->user()) : ($request->customer?->full_name ?? 'مشتری') }}
                         • <span dir="ltr">{{ JalaliDate::format($attachment->created_at) }}</span>
                     </span>
                     <span @class(['mt-2 inline-block rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset', RequestTimeline::tone($internal ? 'gray' : 'primary')])>

@@ -9,6 +9,7 @@ use App\Models\OrganizationalUnit;
 use App\Models\ServiceRequest;
 use App\Models\User;
 use App\Support\JalaliDate;
+use App\Support\StaffDisplayName;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -31,7 +32,8 @@ class ServiceRequestsTable
                 TextColumn::make('customer.mobile')->label('موبایل')->searchable()->visible(fn (): bool => auth()->user()?->can('requests.view_sensitive') ?? false),
                 TextColumn::make('status')->label('وضعیت')->formatStateUsing(fn (RequestStatus $state): string => $state->label())->badge(),
                 TextColumn::make('priority')->label('اولویت')->formatStateUsing(fn (RequestPriority $state): string => $state->label()),
-                TextColumn::make('currentOwner.name')->label('مسئول')->placeholder('بدون مسئول'),
+                TextColumn::make('currentOwner.name')->label('مسئول')->placeholder('بدون مسئول')
+                    ->formatStateUsing(fn (?string $state, ServiceRequest $record): string => StaffDisplayName::for($record->currentOwner, auth()->user(), 'بدون مسئول')),
                 TextColumn::make('currentUnit.name')->label('واحد')->placeholder('—'),
                 TextColumn::make('submitted_at')->label('ثبت')->formatStateUsing(fn ($state): string => JalaliDate::format($state)),
                 TextColumn::make('due_at')->label('سررسید')->formatStateUsing(fn ($state): string => JalaliDate::format($state))
@@ -41,7 +43,9 @@ class ServiceRequestsTable
                 SelectFilter::make('status')->label('وضعیت')->options(collect(RequestStatus::cases())->mapWithKeys(fn ($status) => [$status->value => $status->label()])),
                 SelectFilter::make('priority')->label('اولویت')->options(collect(RequestPriority::cases())->mapWithKeys(fn ($priority) => [$priority->value => $priority->label()])),
                 SelectFilter::make('request_type_id')->label('نوع')->relationship('requestType', 'name'),
-                SelectFilter::make('current_owner_id')->label('مسئول')->options(fn () => User::query()->orderBy('name')->pluck('name', 'id')),
+                SelectFilter::make('current_owner_id')->label('مسئول')
+                    ->visible(fn (): bool => StaffDisplayName::viewerMaySeeStaffNames(auth()->user()))
+                    ->options(fn () => User::query()->orderBy('name')->pluck('name', 'id')),
                 SelectFilter::make('current_unit_id')->label('واحد')->options(fn () => OrganizationalUnit::query()->orderBy('name')->pluck('name', 'id')),
                 TernaryFilter::make('overdue')->label('معوق')->queries(
                     true: fn (Builder $query) => $query->overdue(),

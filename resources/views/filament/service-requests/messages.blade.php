@@ -2,8 +2,10 @@
     use App\Enums\MessageVisibility;
     use App\Filament\Support\RequestTimeline;
     use App\Support\JalaliDate;
+    use App\Support\StaffDisplayName;
 
-    $messages = RequestTimeline::visibleMessages($getRecord(), auth()->user());
+    $viewer = auth()->user();
+    $messages = RequestTimeline::visibleMessages($getRecord(), $viewer);
 @endphp
 
 @if ($messages->isEmpty())
@@ -24,7 +26,9 @@
                     MessageVisibility::CustomerVisible => 'primary',
                     default => 'gray',
                 };
-                $name = $message->sender?->name ?? $message->customer?->full_name ?? 'مشتری';
+                $name = $message->sender
+                    ? StaffDisplayName::for($message->sender, $viewer)
+                    : ($message->customer?->full_name ?? 'مشتری');
             @endphp
             <div @class(['flex gap-3', 'flex-row-reverse' => $mine])>
                 <span @class([
