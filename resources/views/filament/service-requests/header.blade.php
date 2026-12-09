@@ -70,11 +70,15 @@
 
     <ol class="flex items-center gap-2 overflow-x-auto px-6 py-5">
         @foreach ($h['steps'] as $index => $step)
+            @php($color = $step['color'] ?? 'gray')
             <li class="flex min-w-max flex-1 items-center gap-2">
                 <span @class([
                     'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ring-4',
-                    'bg-emerald-500 text-white ring-emerald-100 dark:ring-emerald-500/20' => $step['state'] === 'done',
-                    'bg-indigo-600 text-white ring-indigo-100 dark:ring-indigo-500/30' => $step['state'] === 'current',
+                    'bg-emerald-500 text-white ring-emerald-50 dark:ring-emerald-500/20' => $step['state'] === 'done',
+                    'bg-amber-500 text-white ring-amber-100 dark:ring-amber-500/25' => $step['state'] === 'current' && $color === 'warning',
+                    'bg-rose-500 text-white ring-rose-100 dark:ring-rose-500/25' => $step['state'] === 'current' && $color === 'danger',
+                    'bg-sky-500 text-white ring-sky-100 dark:ring-sky-500/25' => $step['state'] === 'current' && $color === 'info',
+                    'bg-emerald-500 text-white ring-emerald-100 dark:ring-emerald-500/25' => $step['state'] === 'current' && $color === 'success',
                     'bg-slate-100 text-slate-400 ring-slate-50 dark:bg-white/5 dark:ring-transparent' => $step['state'] === 'upcoming',
                 ])>
                     @if ($step['state'] === 'done')

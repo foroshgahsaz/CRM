@@ -110,7 +110,7 @@ class RequestTimeline
     }
 
     /**
-     * @return list<array{label: string, state: string}>
+     * @return list<array{label: string, state: string, color: string}>
      */
     public static function steps(RequestStatus $status): array
     {
@@ -124,9 +124,12 @@ class RequestTimeline
             RequestStatus::Closed, RequestStatus::Archived => 5,
         };
 
+        $colors = ['warning', 'warning', 'danger', 'info', 'success'];
+
         return array_map(fn (int $index, string $label): array => [
             'label' => $label,
             'state' => $index < $current ? 'done' : ($index === $current ? 'current' : 'upcoming'),
+            'color' => $colors[$index],
         ], array_keys($labels), $labels);
     }
 
