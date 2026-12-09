@@ -619,7 +619,7 @@ Action::make('approve')
 - `run()` استثناهای `WorkflowException`، `AuthorizationException` و `ValidationException` را به Notification فارسی تبدیل و رکورد را تازه می‌کند.
 - ساختار نمایش در `ServiceRequestInfolist.php` است: کارت خلاصه (`View::make('filament.service-requests.header')`) و سپس `Tabs` با کلیدهای `timeline`، `info`، `assignments`، `messages`، `attachments`، `inventory` و `oversight` (تب فعال در `?tab=` می‌ماند).
 - محتوای هر تب (به جز «اطلاعات» که با `TextEntry` ساخته شده) یک Blade در `resources/views/filament/service-requests/` است. داده‌ها را `app/Filament/Support/RequestTimeline.php` می‌سازد:
-  - `header()` و `steps()` برای کارت خلاصه و نوار پیشرفت.
+  - `header()` و `steps()` برای کارت خلاصه و نوار پیشرفت. هر مرحله `color` پالت وضعیت را دارد؛ مرحلهٔ فعلی دایرهٔ توپر همان رنگ است و مراحل تمام‌شده تیک سبز می‌گیرند.
   - `events()` و `grouped()` برای تایم‌لاین یکپارچه.
   - `visibleMessages()`: یادداشت‌های «فقط مدیران» را برای کسی که `viewAdminNotes` ندارد حذف می‌کند. هر جا پیام نمایش می‌دهید از همین متد استفاده کنید.
   - `StaffDisplayName`: نماینده فقط اسم خودش را می‌بیند؛ نام بقیه همکاران با نقش (کارشناس / ناظر / …) جایگزین می‌شود. مدیر و ناظر نام واقعی را می‌بینند.
