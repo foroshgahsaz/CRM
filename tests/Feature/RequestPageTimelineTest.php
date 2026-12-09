@@ -80,5 +80,23 @@ class RequestPageTimelineTest extends CrmTestCase
             'crm-status-badge crm-status-badge--danger',
             RequestTimeline::statusBadgeClass(RequestStatus::InProgress),
         );
+        $this->assertSame(
+            '<span class="crm-status-badge crm-status-badge--success">بسته شده</span>',
+            RequestTimeline::statusBadgeHtml(RequestStatus::Closed),
+        );
+    }
+
+    public function test_header_status_pill_uses_solid_palette_class(): void
+    {
+        $admin = $this->staff('system_administrator');
+        $request = ServiceRequest::factory()->create(['status' => RequestStatus::Closed]);
+
+        $header = RequestTimeline::header($request, $admin);
+        $this->assertSame('crm-status-badge crm-status-badge--success', $header['statusBadgeClass']);
+
+        $this->actingAs($admin);
+        Livewire::test(ViewServiceRequest::class, ['record' => $request->id])
+            ->assertOk()
+            ->assertSee('crm-status-badge--success', false);
     }
 }

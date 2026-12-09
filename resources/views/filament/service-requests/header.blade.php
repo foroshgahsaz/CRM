@@ -22,10 +22,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold ring-1 ring-white/30 backdrop-blur">
-                    <span class="h-2 w-2 rounded-full bg-white"></span>
-                    {{ $h['status'] }}
-                </span>
+                <span class="{{ $h['statusBadgeClass'] }}">{{ $h['status'] }}</span>
                 <span @class([
                     'inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ring-1',
                     'bg-rose-500/90 ring-rose-200/50' => $h['priorityColor'] === 'danger',

@@ -33,12 +33,8 @@ class ServiceRequestsTable
                 TextColumn::make('customer.full_name')->label('مشتری')->searchable(),
                 TextColumn::make('customer.mobile')->label('موبایل')->searchable()->visible(fn (): bool => auth()->user()?->can('requests.view_sensitive') ?? false),
                 TextColumn::make('status')->label('وضعیت')
-                    ->formatStateUsing(fn (RequestStatus $state): string => $state->label())
-                    ->badge()
-                    ->color(fn (RequestStatus $state): string => RequestTimeline::statusColor($state))
-                    ->extraAttributes(fn (RequestStatus $state): array => [
-                        'class' => RequestTimeline::statusBadgeClass($state),
-                    ]),
+                    ->html()
+                    ->formatStateUsing(fn (RequestStatus $state): string => RequestTimeline::statusBadgeHtml($state)),
                 TextColumn::make('priority')->label('اولویت')->formatStateUsing(fn (RequestPriority $state): string => $state->label()),
                 TextColumn::make('currentOwner.name')->label('مسئول')->placeholder('بدون مسئول')
                     ->formatStateUsing(fn (?string $state, ServiceRequest $record): string => StaffDisplayName::for($record->currentOwner, auth()->user(), 'بدون مسئول')),

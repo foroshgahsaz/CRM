@@ -78,6 +78,7 @@ class RequestTimeline
             'tracking' => $request->tracking_code,
             'status' => $request->status->label(),
             'statusColor' => self::statusColor($request->status),
+            'statusBadgeClass' => self::statusBadgeClass($request->status),
             'priority' => $request->priority->label(),
             'priorityColor' => match ($request->priority) {
                 RequestPriority::Urgent => 'danger',
@@ -298,6 +299,11 @@ class RequestTimeline
     public static function statusBadgeClass(RequestStatus $status): string
     {
         return 'crm-status-badge crm-status-badge--'.self::statusColor($status);
+    }
+
+    public static function statusBadgeHtml(RequestStatus $status): string
+    {
+        return '<span class="'.e(self::statusBadgeClass($status)).'">'.e($status->label()).'</span>';
     }
 
     public static function tone(string $color, string $part = 'chip'): string
