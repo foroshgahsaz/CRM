@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ServiceRequests\Tables;
 use App\Enums\RequestPriority;
 use App\Enums\RequestStatus;
 use App\Filament\Actions\DeleteRecordAction;
+use App\Filament\Support\RequestTimeline;
 use App\Models\OrganizationalUnit;
 use App\Models\ServiceRequest;
 use App\Models\User;
@@ -23,6 +24,7 @@ class ServiceRequestsTable
     {
         return $table
             ->defaultSort('submitted_at', 'desc')
+            ->recordClasses(fn (ServiceRequest $record): ?string => self::unread($record) ? 'crm-request-unread' : null)
             ->columns([
                 TextColumn::make('tracking_code')->label('کد رهگیری')->searchable()->copyable()
                     ->weight(fn (ServiceRequest $record): string => self::unread($record) ? 'bold' : 'normal')
@@ -30,7 +32,10 @@ class ServiceRequestsTable
                 TextColumn::make('requestType.name')->label('نوع')->searchable(),
                 TextColumn::make('customer.full_name')->label('مشتری')->searchable(),
                 TextColumn::make('customer.mobile')->label('موبایل')->searchable()->visible(fn (): bool => auth()->user()?->can('requests.view_sensitive') ?? false),
-                TextColumn::make('status')->label('وضعیت')->formatStateUsing(fn (RequestStatus $state): string => $state->label())->badge(),
+                TextColumn::make('status')->label('وضعیت')
+                    ->formatStateUsing(fn (RequestStatus $state): string => $state->label())
+                    ->badge()
+                    ->color(fn (RequestStatus $state): string => RequestTimeline::statusColor($state)),
                 TextColumn::make('priority')->label('اولویت')->formatStateUsing(fn (RequestPriority $state): string => $state->label()),
                 TextColumn::make('currentOwner.name')->label('مسئول')->placeholder('بدون مسئول')
                     ->formatStateUsing(fn (?string $state, ServiceRequest $record): string => StaffDisplayName::for($record->currentOwner, auth()->user(), 'بدون مسئول')),
@@ -63,7 +68,14 @@ class ServiceRequestsTable
 
     private static function unread(ServiceRequest $record): bool
     {
-        return $record->current_owner_id === auth()->id()
-            && $record->currentAssignment?->first_viewed_at === null;
+        if ($record->current_owner_id === auth()->id()) {
+            return $record->currentAssignment?->first_viewed_at === null;
+        }
+
+        return $record->current_owner_id === null
+            && in_array($record->status, [
+                RequestStatus::PendingAssignment,
+                RequestStatus::AwaitingUnitClaim,
+            ], true);
     }
 }
