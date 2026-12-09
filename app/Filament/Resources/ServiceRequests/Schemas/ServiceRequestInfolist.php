@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ServiceRequests\Schemas;
 
+use App\Enums\RequestStatus;
 use App\Filament\Support\RequestTimeline;
 use App\Models\ServiceRequest;
 use App\Support\JalaliDate;
@@ -98,7 +99,10 @@ class ServiceRequestInfolist
                         TextEntry::make('requestType.name')->label('نوع'),
                         TextEntry::make('status')->label('وضعیت')->badge()
                             ->formatStateUsing(fn ($state) => $state->label())
-                            ->color(fn ($state): string => RequestTimeline::statusColor($state)),
+                            ->color(fn (RequestStatus $state): string => RequestTimeline::statusColor($state))
+                            ->extraAttributes(fn (RequestStatus $state): array => [
+                                'class' => RequestTimeline::statusBadgeClass($state),
+                            ]),
                         TextEntry::make('priority')->label('اولویت')->formatStateUsing(fn ($state) => $state->label()),
                         TextEntry::make('submitted_at')->label('ثبت')->formatStateUsing(fn ($state) => JalaliDate::format($state)),
                         TextEntry::make('due_at')->label('سررسید')->formatStateUsing(fn ($state) => JalaliDate::format($state)),
