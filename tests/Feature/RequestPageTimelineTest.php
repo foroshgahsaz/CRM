@@ -69,6 +69,7 @@ class RequestPageTimelineTest extends CrmTestCase
     public function test_list_status_badge_colors_match_operations_palette(): void
     {
         $this->assertSame('danger', RequestTimeline::statusColor(RequestStatus::InProgress));
+        $this->assertSame('black', RequestTimeline::statusColor(RequestStatus::Assigned));
         $this->assertSame('warning', RequestTimeline::statusColor(RequestStatus::PendingAssignment));
         $this->assertSame('info', RequestTimeline::statusColor(RequestStatus::PendingFinalApproval));
         $this->assertSame('success', RequestTimeline::statusColor(RequestStatus::Closed));
@@ -79,6 +80,10 @@ class RequestPageTimelineTest extends CrmTestCase
         $this->assertSame(
             'crm-status-badge crm-status-badge--danger',
             RequestTimeline::statusBadgeClass(RequestStatus::InProgress),
+        );
+        $this->assertSame(
+            'crm-status-badge crm-status-badge--black',
+            RequestTimeline::statusBadgeClass(RequestStatus::Assigned),
         );
         $this->assertSame(
             '<span class="crm-status-badge crm-status-badge--success">بسته شده</span>',

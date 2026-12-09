@@ -241,3 +241,8 @@ jdp-container {
     background-color: #94a3b8 !important;
     box-shadow: 0 0 0 4px rgb(148 163 184 / 0.24) !important;
 }
+
+.crm-status-badge--black {
+    background-color: #111111 !important;
+    box-shadow: 0 0 0 4px rgb(17 17 17 / 0.2) !important;
+}
