@@ -288,9 +288,8 @@ class RequestTimeline
     {
         return match ($status) {
             RequestStatus::PendingAssignment, RequestStatus::AwaitingUnitClaim => 'warning',
-            RequestStatus::Assigned, RequestStatus::InProgress, RequestStatus::Reopened => 'info',
-            RequestStatus::WaitingCustomer => 'warning',
-            RequestStatus::PendingFinalApproval => 'primary',
+            RequestStatus::Assigned, RequestStatus::InProgress, RequestStatus::Reopened, RequestStatus::WaitingCustomer => 'danger',
+            RequestStatus::PendingFinalApproval => 'info',
             RequestStatus::Approved, RequestStatus::Closed => 'success',
             RequestStatus::Archived => 'gray',
         };

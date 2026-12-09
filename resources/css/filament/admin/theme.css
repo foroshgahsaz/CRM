@@ -193,3 +193,11 @@ jdp-container {
     z-index: 100000 !important;
     font-family: YekanBakh, Yekan, ui-sans-serif, system-ui, sans-serif !important;
 }
+
+.fi-ta-row.crm-request-unread > .fi-ta-cell {
+    background-color: blanchedalmond;
+}
+
+.dark .fi-ta-row.crm-request-unread > .fi-ta-cell {
+    background-color: rgb(255 235 205 / 0.18);
+}

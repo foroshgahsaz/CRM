@@ -65,4 +65,12 @@ class RequestPageTimelineTest extends CrmTestCase
         $this->assertSame(['done', 'done', 'current', 'upcoming', 'upcoming'], $states);
         $this->assertSame(['done', 'done', 'done', 'done', 'done'], array_column(RequestTimeline::steps(RequestStatus::Closed), 'state'));
     }
+
+    public function test_list_status_badge_colors_match_operations_palette(): void
+    {
+        $this->assertSame('danger', RequestTimeline::statusColor(RequestStatus::InProgress));
+        $this->assertSame('warning', RequestTimeline::statusColor(RequestStatus::PendingAssignment));
+        $this->assertSame('info', RequestTimeline::statusColor(RequestStatus::PendingFinalApproval));
+        $this->assertSame('success', RequestTimeline::statusColor(RequestStatus::Closed));
+    }
 }
