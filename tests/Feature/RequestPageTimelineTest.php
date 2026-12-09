@@ -61,10 +61,8 @@ class RequestPageTimelineTest extends CrmTestCase
         $this->assertSame('submitted', $events->last()['kind']);
         $this->assertTrue($events->first()['at']->greaterThanOrEqualTo($events->last()['at']));
 
-        $steps = RequestTimeline::steps(RequestStatus::InProgress);
-        $this->assertSame(['done', 'done', 'current', 'upcoming', 'upcoming'], array_column($steps, 'state'));
-        $this->assertSame('danger', $steps[2]['color']);
-        $this->assertSame('success', RequestTimeline::steps(RequestStatus::Closed)[4]['color']);
+        $states = array_column(RequestTimeline::steps(RequestStatus::InProgress), 'state');
+        $this->assertSame(['done', 'done', 'current', 'upcoming', 'upcoming'], $states);
         $this->assertSame(['done', 'done', 'done', 'done', 'done'], array_column(RequestTimeline::steps(RequestStatus::Closed), 'state'));
     }
 

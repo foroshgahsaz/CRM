@@ -619,12 +619,12 @@ Action::make('approve')
 - `run()` استثناهای `WorkflowException`، `AuthorizationException` و `ValidationException` را به Notification فارسی تبدیل و رکورد را تازه می‌کند.
 - ساختار نمایش در `ServiceRequestInfolist.php` است: کارت خلاصه (`View::make('filament.service-requests.header')`) و سپس `Tabs` با کلیدهای `timeline`، `info`، `assignments`، `messages`، `attachments`، `inventory` و `oversight` (تب فعال در `?tab=` می‌ماند).
 - محتوای هر تب (به جز «اطلاعات» که با `TextEntry` ساخته شده) یک Blade در `resources/views/filament/service-requests/` است. داده‌ها را `app/Filament/Support/RequestTimeline.php` می‌سازد:
-  - `header()` و `steps()` برای کارت خلاصه و نوار پیشرفت. هر مرحله `color` پالت وضعیت را دارد؛ مرحلهٔ فعلی دایرهٔ توپر همان رنگ است و مراحل تمام‌شده تیک سبز می‌گیرند.
+  - `header()` و `steps()` برای کارت خلاصه و نوار پیشرفت.
   - `events()` و `grouped()` برای تایم‌لاین یکپارچه.
   - `visibleMessages()`: یادداشت‌های «فقط مدیران» را برای کسی که `viewAdminNotes` ندارد حذف می‌کند. هر جا پیام نمایش می‌دهید از همین متد استفاده کنید.
   - `StaffDisplayName`: نماینده فقط اسم خودش را می‌بیند؛ نام بقیه همکاران با نقش (کارشناس / ناظر / …) جایگزین می‌شود. مدیر و ناظر نام واقعی را می‌بینند.
   - `tone()`: کلاس‌های رنگ.
-  - `statusColor()` و `statusBadgeClass()`: بج وضعیت پس‌زمینهٔ رنگی پر دارد (در حال رسیدگی قرمز، در انتظار تخصیص نارنجی، منتظر تأیید نهایی آبی، بسته شده سبز). ردیف مشاهده‌نشده در لیست با `blanchedalmond` مشخص می‌شود.
+  - `statusColor()` و `statusBadgeClass()`: بج وضعیت کپسول توپر رنگی با متن سفید و حلقهٔ روشن است (در حال رسیدگی قرمز، در انتظار تخصیص نارنجی، منتظر تأیید نهایی آبی، بسته شده سبز). ردیف مشاهده‌نشده در لیست با `blanchedalmond` مشخص می‌شود.
 - برای افزودن نوع رویداد تازه به تایم‌لاین، یک حلقه در `RequestTimeline::events()` اضافه کنید و رابطهٔ لازم را در `RELATIONS` بگذارید. کلید فیلتر آن را هم در `filterKey()` و آرایهٔ `$filters` در `timeline.blade.php` تعریف کنید.
 - چون این Bladeها کلاس Tailwind دارند، بعد از تغییرشان `npm run build` لازم است (`theme.css` پوشه‌های `app/Filament` و `resources/views/filament` را اسکن می‌کند).
 
