@@ -295,6 +295,11 @@ class RequestTimeline
         };
     }
 
+    public static function statusBadgeClass(RequestStatus $status): string
+    {
+        return 'crm-status-badge crm-status-badge--'.self::statusColor($status);
+    }
+
     public static function tone(string $color, string $part = 'chip'): string
     {
         $tones = [

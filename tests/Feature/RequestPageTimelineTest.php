@@ -72,5 +72,13 @@ class RequestPageTimelineTest extends CrmTestCase
         $this->assertSame('warning', RequestTimeline::statusColor(RequestStatus::PendingAssignment));
         $this->assertSame('info', RequestTimeline::statusColor(RequestStatus::PendingFinalApproval));
         $this->assertSame('success', RequestTimeline::statusColor(RequestStatus::Closed));
+        $this->assertSame(
+            'crm-status-badge crm-status-badge--success',
+            RequestTimeline::statusBadgeClass(RequestStatus::Closed),
+        );
+        $this->assertSame(
+            'crm-status-badge crm-status-badge--danger',
+            RequestTimeline::statusBadgeClass(RequestStatus::InProgress),
+        );
     }
 }
