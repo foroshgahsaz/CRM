@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\RelationManagers;
 
 use App\Enums\RequestStatus;
 use App\Filament\Resources\ServiceRequests\ServiceRequestResource;
+use App\Filament\Support\RequestTimeline;
 use App\Models\ServiceRequest;
 use App\Services\UserRelatedRequestsService;
 use App\Support\JalaliDate;
@@ -43,7 +44,9 @@ class RelatedServiceRequestsRelationManager extends RelationManager
                 TextColumn::make('requestType.name')->label('نوع')->placeholder('—'),
                 TextColumn::make('customer.full_name')->label('مشتری')->placeholder('—'),
                 TextColumn::make('customer.mobile')->label('موبایل مشتری')->placeholder('—'),
-                TextColumn::make('status')->label('وضعیت')->formatStateUsing(fn (RequestStatus $state): string => $state->label())->badge(),
+                TextColumn::make('status')->label('وضعیت')
+                    ->html()
+                    ->formatStateUsing(fn (RequestStatus $state): string => RequestTimeline::statusBadgeHtml($state)),
                 TextColumn::make('currentOwner.name')->label('مسئول فعلی')->placeholder('—'),
                 TextColumn::make('submitted_at')->label('ثبت')->formatStateUsing(fn ($state): string => JalaliDate::format($state)),
             ])

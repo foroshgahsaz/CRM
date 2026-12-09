@@ -97,12 +97,9 @@ class ServiceRequestInfolist
                     ->icon('heroicon-o-folder')
                     ->schema([
                         TextEntry::make('requestType.name')->label('نوع'),
-                        TextEntry::make('status')->label('وضعیت')->badge()
-                            ->formatStateUsing(fn ($state) => $state->label())
-                            ->color(fn (RequestStatus $state): string => RequestTimeline::statusColor($state))
-                            ->extraAttributes(fn (RequestStatus $state): array => [
-                                'class' => RequestTimeline::statusBadgeClass($state),
-                            ]),
+                        TextEntry::make('status')->label('وضعیت')
+                            ->html()
+                            ->formatStateUsing(fn (RequestStatus $state): string => RequestTimeline::statusBadgeHtml($state)),
                         TextEntry::make('priority')->label('اولویت')->formatStateUsing(fn ($state) => $state->label()),
                         TextEntry::make('submitted_at')->label('ثبت')->formatStateUsing(fn ($state) => JalaliDate::format($state)),
                         TextEntry::make('due_at')->label('سررسید')->formatStateUsing(fn ($state) => JalaliDate::format($state)),

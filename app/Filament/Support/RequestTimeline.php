@@ -78,6 +78,7 @@ class RequestTimeline
             'tracking' => $request->tracking_code,
             'status' => $request->status->label(),
             'statusColor' => self::statusColor($request->status),
+            'statusBadgeClass' => self::statusBadgeClass($request->status),
             'priority' => $request->priority->label(),
             'priorityColor' => match ($request->priority) {
                 RequestPriority::Urgent => 'danger',
@@ -110,7 +111,7 @@ class RequestTimeline
     }
 
     /**
-     * @return list<array{label: string, state: string, color: string}>
+     * @return list<array{label: string, state: string}>
      */
     public static function steps(RequestStatus $status): array
     {
@@ -124,12 +125,9 @@ class RequestTimeline
             RequestStatus::Closed, RequestStatus::Archived => 5,
         };
 
-        $colors = ['warning', 'warning', 'danger', 'info', 'success'];
-
         return array_map(fn (int $index, string $label): array => [
             'label' => $label,
             'state' => $index < $current ? 'done' : ($index === $current ? 'current' : 'upcoming'),
-            'color' => $colors[$index],
         ], array_keys($labels), $labels);
     }
 
@@ -301,6 +299,11 @@ class RequestTimeline
     public static function statusBadgeClass(RequestStatus $status): string
     {
         return 'crm-status-badge crm-status-badge--'.self::statusColor($status);
+    }
+
+    public static function statusBadgeHtml(RequestStatus $status): string
+    {
+        return '<span class="'.e(self::statusBadgeClass($status)).'">'.e($status->label()).'</span>';
     }
 
     public static function tone(string $color, string $part = 'chip'): string

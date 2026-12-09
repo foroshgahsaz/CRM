@@ -202,45 +202,42 @@ jdp-container {
     background-color: rgb(255 235 205 / 0.18);
 }
 
-.crm-status-badge.fi-badge,
-.fi-badge:has(.crm-status-badge),
-:is(.crm-status-badge, [class*='crm-status-badge--']) .fi-badge {
+.crm-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border: 0;
+    border-radius: 9999px;
     font-weight: 700;
-    box-shadow: none;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    padding-inline: 0.85rem;
+    padding-block: 0.32rem;
+    color: #ffffff !important;
+    white-space: nowrap;
 }
 
-.crm-status-badge--success.fi-badge,
-.fi-badge:has(.crm-status-badge--success),
-:is(.crm-status-badge--success) .fi-badge {
-    background-color: #d1fae5 !important;
-    color: #047857 !important;
+.crm-status-badge--success {
+    background-color: #10b981 !important;
+    box-shadow: 0 0 0 4px rgb(16 185 129 / 0.22) !important;
 }
 
-.crm-status-badge--danger.fi-badge,
-.fi-badge:has(.crm-status-badge--danger),
-:is(.crm-status-badge--danger) .fi-badge {
-    background-color: #fecaca !important;
-    color: #b91c1c !important;
+.crm-status-badge--danger {
+    background-color: #f43f5e !important;
+    box-shadow: 0 0 0 4px rgb(244 63 94 / 0.22) !important;
 }
 
-.crm-status-badge--warning.fi-badge,
-.fi-badge:has(.crm-status-badge--warning),
-:is(.crm-status-badge--warning) .fi-badge {
-    background-color: #fed7aa !important;
-    color: #c2410c !important;
+.crm-status-badge--warning {
+    background-color: #f59e0b !important;
+    box-shadow: 0 0 0 4px rgb(245 158 11 / 0.24) !important;
 }
 
-.crm-status-badge--info.fi-badge,
-.fi-badge:has(.crm-status-badge--info),
-:is(.crm-status-badge--info) .fi-badge {
-    background-color: #bfdbfe !important;
-    color: #1d4ed8 !important;
+.crm-status-badge--info {
+    background-color: #0ea5e9 !important;
+    box-shadow: 0 0 0 4px rgb(14 165 233 / 0.24) !important;
 }
 
-.crm-status-badge--gray.fi-badge,
-.fi-badge:has(.crm-status-badge--gray),
-:is(.crm-status-badge--gray) .fi-badge {
-    background-color: #e2e8f0 !important;
-    color: #475569 !important;
+.crm-status-badge--gray {
+    background-color: #94a3b8 !important;
+    box-shadow: 0 0 0 4px rgb(148 163 184 / 0.24) !important;
 }

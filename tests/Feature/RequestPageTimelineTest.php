@@ -61,10 +61,8 @@ class RequestPageTimelineTest extends CrmTestCase
         $this->assertSame('submitted', $events->last()['kind']);
         $this->assertTrue($events->first()['at']->greaterThanOrEqualTo($events->last()['at']));
 
-        $steps = RequestTimeline::steps(RequestStatus::InProgress);
-        $this->assertSame(['done', 'done', 'current', 'upcoming', 'upcoming'], array_column($steps, 'state'));
-        $this->assertSame('danger', $steps[2]['color']);
-        $this->assertSame('success', RequestTimeline::steps(RequestStatus::Closed)[4]['color']);
+        $states = array_column(RequestTimeline::steps(RequestStatus::InProgress), 'state');
+        $this->assertSame(['done', 'done', 'current', 'upcoming', 'upcoming'], $states);
         $this->assertSame(['done', 'done', 'done', 'done', 'done'], array_column(RequestTimeline::steps(RequestStatus::Closed), 'state'));
     }
 
@@ -82,5 +80,23 @@ class RequestPageTimelineTest extends CrmTestCase
             'crm-status-badge crm-status-badge--danger',
             RequestTimeline::statusBadgeClass(RequestStatus::InProgress),
         );
+        $this->assertSame(
+            '<span class="crm-status-badge crm-status-badge--success">بسته شده</span>',
+            RequestTimeline::statusBadgeHtml(RequestStatus::Closed),
+        );
+    }
+
+    public function test_header_status_pill_uses_solid_palette_class(): void
+    {
+        $admin = $this->staff('system_administrator');
+        $request = ServiceRequest::factory()->create(['status' => RequestStatus::Closed]);
+
+        $header = RequestTimeline::header($request, $admin);
+        $this->assertSame('crm-status-badge crm-status-badge--success', $header['statusBadgeClass']);
+
+        $this->actingAs($admin);
+        Livewire::test(ViewServiceRequest::class, ['record' => $request->id])
+            ->assertOk()
+            ->assertSee('crm-status-badge--success', false);
     }
 }
