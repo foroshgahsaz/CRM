@@ -289,7 +289,8 @@ class RequestTimeline
     {
         return match ($status) {
             RequestStatus::PendingAssignment, RequestStatus::AwaitingUnitClaim => 'warning',
-            RequestStatus::Assigned, RequestStatus::InProgress, RequestStatus::Reopened, RequestStatus::WaitingCustomer => 'danger',
+            RequestStatus::Assigned => 'black',
+            RequestStatus::InProgress, RequestStatus::Reopened, RequestStatus::WaitingCustomer => 'danger',
             RequestStatus::PendingFinalApproval => 'info',
             RequestStatus::Approved, RequestStatus::Closed => 'success',
             RequestStatus::Archived => 'gray',
@@ -332,6 +333,10 @@ class RequestTimeline
             'gray' => [
                 'dot' => 'bg-slate-400 text-white ring-slate-100 dark:ring-slate-500/20',
                 'chip' => 'bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-white/5 dark:text-slate-300',
+            ],
+            'black' => [
+                'dot' => 'bg-zinc-900 text-white ring-zinc-200 dark:ring-white/10',
+                'chip' => 'bg-zinc-100 text-zinc-800 ring-zinc-500/20 dark:bg-white/5 dark:text-zinc-200',
             ],
         ];
 
