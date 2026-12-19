@@ -17,7 +17,7 @@ class UserForm
     {
         return $schema->components([
             Section::make('حساب')->schema([
-                TextInput::make('name')->label('نام')->required()->maxLength(120),
+                TextInput::make('name')->label('نام')->required()->maxLength(255),
                 TextInput::make('email')->label('ایمیل')->email()->required()->maxLength(190)->unique(ignoreRecord: true),
                 TextInput::make('mobile')
                     ->label('موبایل')

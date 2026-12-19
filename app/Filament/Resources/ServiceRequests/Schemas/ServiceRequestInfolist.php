@@ -75,14 +75,16 @@ class ServiceRequestInfolist
                     ->icon('heroicon-o-document-text')
                     ->columnSpanFull()
                     ->schema([
-                        TextEntry::make('description')->hiddenLabel()->prose(),
+                        TextEntry::make('description')->hiddenLabel()->prose()->wrap()
+                            ->extraAttributes(['class' => 'whitespace-pre-wrap break-words']),
                         TextEntry::make('customer_visible_summary')->label('نتیجهٔ قابل نمایش به مشتری')->placeholder('هنوز ثبت نشده')
                             ->visible(fn (ServiceRequest $record): bool => filled($record->customer_visible_summary)),
                     ]),
                 Section::make('مشتری')
                     ->icon('heroicon-o-user')
                     ->schema([
-                        TextEntry::make('customer.full_name')->label('نام'),
+                        TextEntry::make('customer.full_name')->label('نام')->wrap()
+                            ->formatStateUsing(fn (?string $state, ServiceRequest $record): string => $record->customer?->displayName() ?: ($state ?? '—')),
                         TextEntry::make('customer.mobile')->label('موبایل')->copyable()
                             ->visible(fn (ServiceRequest $record): bool => auth()->user()?->can('viewSensitive', $record) ?? false),
                     ])->columns(2),

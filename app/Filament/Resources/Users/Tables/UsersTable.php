@@ -15,7 +15,7 @@ class UsersTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label('نام')->searchable(),
+                TextColumn::make('name')->label('نام')->searchable()->wrap(),
                 TextColumn::make('email')->label('ایمیل')->searchable(),
                 TextColumn::make('mobile')->label('موبایل')->placeholder('—'),
                 TextColumn::make('organizationalUnit.name')->label('واحد')->placeholder('—'),

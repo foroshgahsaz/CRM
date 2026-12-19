@@ -74,11 +74,11 @@ class SubmissionController extends Controller
         $rules = [
             'mobile' => ['required', 'string', 'max:20'],
             'source' => ['nullable', 'string', 'max:20'],
-            'full_name' => ['nullable', 'string', 'max:120'],
+            'full_name' => ['nullable', 'string', 'max:255'],
             'request_type_id' => ['nullable', 'integer', Rule::exists('request_types', 'id')->where('is_active', true)],
             'invoice_number' => ['nullable', 'string', 'max:50'],
             'product_name' => ['nullable', 'string', 'max:190'],
-            'description' => ['nullable', 'string', 'max:5000'],
+            'description' => ['nullable', 'string'],
             'fields' => ['nullable', 'array'],
         ];
 

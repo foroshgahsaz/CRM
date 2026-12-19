@@ -42,7 +42,8 @@ class RelatedServiceRequestsRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('tracking_code')->label('کد رهگیری')->searchable()->copyable(),
                 TextColumn::make('requestType.name')->label('نوع')->placeholder('—'),
-                TextColumn::make('customer.full_name')->label('مشتری')->placeholder('—'),
+                TextColumn::make('customer.full_name')->label('مشتری')->placeholder('—')->wrap()
+                    ->formatStateUsing(fn (?string $state, ServiceRequest $record): string => $record->customer?->displayName() ?: ($state ?? '—')),
                 TextColumn::make('customer.mobile')->label('موبایل مشتری')->placeholder('—'),
                 TextColumn::make('status')->label('وضعیت')
                     ->html()

@@ -160,8 +160,10 @@ class RequestSubmissionService
                 ['full_name' => $input['full_name'], 'mobile_verified_at' => now()],
             );
 
+            $staffName = User::query()->where('mobile', $mobile)->value('name');
+
             $customer->fill([
-                'full_name' => $input['full_name'],
+                'full_name' => Customer::preferComplete($customer->full_name, $input['full_name'], is_string($staffName) ? $staffName : null),
                 'mobile_verified_at' => $customer->mobile_verified_at ?? now(),
             ])->save();
 

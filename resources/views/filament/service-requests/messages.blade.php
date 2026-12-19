@@ -28,7 +28,7 @@
                 };
                 $name = $message->sender
                     ? StaffDisplayName::for($message->sender, $viewer)
-                    : ($message->customer?->full_name ?? 'مشتری');
+                    : ($message->customer?->displayName() ?? 'مشتری');
             @endphp
             <div @class(['flex gap-3', 'flex-row-reverse' => $mine])>
                 <span @class([

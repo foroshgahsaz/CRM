@@ -63,7 +63,7 @@
                             </div>
 
                             @if ($event['body'])
-                                <p class="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700 dark:text-slate-300">{{ \Illuminate\Support\Str::limit($event['body'], 600) }}</p>
+                                <p class="mt-2 whitespace-pre-line break-words text-sm leading-7 text-slate-700 dark:text-slate-300">{{ $event['body'] }}</p>
                             @endif
 
                             @if ($event['chips'] || $event['url'])
