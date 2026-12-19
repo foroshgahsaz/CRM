@@ -24,12 +24,12 @@ class StoreServiceRequestRequest extends FormRequest
         $settings = app(SettingsService::class);
 
         return [
-            'full_name' => ['required', 'string', 'max:120'],
+            'full_name' => ['required', 'string', 'max:255'],
             'request_type_id' => ['required', 'integer', Rule::exists('request_types', 'id')->where('is_active', true)],
             'purchase_jalali' => ['required', 'string', 'max:20'],
             'invoice_number' => ['nullable', 'string', 'max:50'],
             'product_name' => ['nullable', 'string', 'max:190'],
-            'description' => ['required', 'string', 'min:10', 'max:5000'],
+            'description' => ['required', 'string', 'min:10'],
             'submission_key' => ['required', 'string'],
             'attachments' => ['required', 'array', 'min:1', 'max:'.$settings->getInt('max_upload_files', 5)],
             'attachments.*' => ['file', 'mimes:jpg,jpeg,png,webp,pdf', 'extensions:jpg,jpeg,png,webp,pdf', 'max:'.$settings->getInt('max_upload_kb', 5120)],

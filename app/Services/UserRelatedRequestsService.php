@@ -23,7 +23,7 @@ class UserRelatedRequestsService
 
         return ServiceRequest::query()
             ->whereIn('id', $ids)
-            ->with(['requestType', 'customer', 'currentOwner'])
+            ->with(['requestType', 'customer.panelUser', 'currentOwner'])
             ->orderByDesc('submitted_at');
     }
 
@@ -52,7 +52,7 @@ class UserRelatedRequestsService
 
         return ServiceRequest::query()
             ->whereIn('id', $ids)
-            ->with(['requestType', 'customer'])
+            ->with(['requestType', 'customer.panelUser'])
             ->orderByDesc('submitted_at')
             ->get();
     }
@@ -99,7 +99,7 @@ class UserRelatedRequestsService
 
         $lines = $open->map(function (ServiceRequest $request): string {
             $status = $request->status->label();
-            $customer = $request->customer?->full_name ?? '—';
+            $customer = $request->customer?->displayName() ?? '—';
 
             return sprintf('• %s — %s — مشتری: %s', $request->tracking_code, $status, $customer);
         })->implode("\n");

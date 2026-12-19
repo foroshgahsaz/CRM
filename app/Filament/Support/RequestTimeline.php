@@ -26,7 +26,7 @@ class RequestTimeline
      * @var list<string>
      */
     public const RELATIONS = [
-        'customer',
+        'customer.panelUser',
         'requestType',
         'currentOwner.roles',
         'currentUnit',
@@ -36,7 +36,7 @@ class RequestTimeline
         'assignments.fromUnit',
         'assignments.toUnit',
         'messages.sender.roles',
-        'messages.customer',
+        'messages.customer.panelUser',
         'attachments.uploadedBy.roles',
         'approvalDecisions.decider.roles',
         'inventoryAllocations.allocator.roles',
@@ -87,7 +87,7 @@ class RequestTimeline
                 default => 'info',
             },
             'type' => $request->requestType?->name,
-            'customer' => $request->customer?->full_name,
+            'customer' => $request->customer?->displayName(),
             'product' => $request->product_name,
             'owner' => StaffDisplayName::for($request->currentOwner, $viewer, 'بدون مسئول'),
             'unit' => $request->currentUnit?->name,
@@ -156,7 +156,7 @@ class RequestTimeline
         if ($request->submitted_at) {
             $events->push(self::event($request->submitted_at, 'submitted', 'heroicon-o-inbox-arrow-down', 'primary',
                 'درخواست ثبت شد',
-                $request->customer?->full_name,
+                $request->customer?->displayName(),
                 $request->description,
                 array_filter([$request->requestType?->name, $request->product_name]),
             ));
@@ -223,7 +223,7 @@ class RequestTimeline
                 $message->message_type->label(),
                 $message->sender
                     ? StaffDisplayName::for($message->sender, $viewer)
-                    : ($message->customer?->full_name ?? 'مشتری'),
+                    : ($message->customer?->displayName() ?? 'مشتری'),
                 $message->body,
                 [$message->visibility->label()],
             ));
@@ -234,7 +234,7 @@ class RequestTimeline
                 'مدرک بارگذاری شد: '.$attachment->original_name,
                 $attachment->uploadedBy
                     ? StaffDisplayName::for($attachment->uploadedBy, $viewer)
-                    : ($request->customer?->full_name ?? 'مشتری'),
+                    : ($request->customer?->displayName() ?? 'مشتری'),
                 null,
                 [$attachment->category->label()],
                 route('staff.attachments.show', $attachment),

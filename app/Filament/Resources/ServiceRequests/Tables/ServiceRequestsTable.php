@@ -30,7 +30,8 @@ class ServiceRequestsTable
                     ->weight(fn (ServiceRequest $record): string => self::unread($record) ? 'bold' : 'normal')
                     ->description(fn (ServiceRequest $record): ?string => self::unread($record) ? 'مشاهده‌نشده' : null),
                 TextColumn::make('requestType.name')->label('نوع')->searchable(),
-                TextColumn::make('customer.full_name')->label('مشتری')->searchable(),
+                TextColumn::make('customer.full_name')->label('مشتری')->searchable()->wrap()
+                    ->formatStateUsing(fn (?string $state, ServiceRequest $record): string => $record->customer?->displayName() ?: ($state ?? '—')),
                 TextColumn::make('customer.mobile')->label('موبایل')->searchable()->visible(fn (): bool => auth()->user()?->can('requests.view_sensitive') ?? false),
                 TextColumn::make('status')->label('وضعیت')
                     ->html()

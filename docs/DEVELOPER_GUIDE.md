@@ -302,7 +302,7 @@ erDiagram
 | جدول | مدل | توضیح | ستون‌های مهم |
 | --- | --- | --- | --- |
 | `service_requests` | `ServiceRequest` | پروندهٔ درخواست (نام «Request» به‌خاطر تداخل با HTTP Request استفاده نشده) | `tracking_code` (یکتا)، `customer_id`، `request_type_id`، `purchase_date`، `invoice_number`، `product_name`، `purchased_quantity`، `affected_quantity`، `description`، `status`، `priority`، `current_assignment_id`، `current_owner_id`، `current_unit_id`، `submitted_at`، `approved_by/at`، `closed_at`، `archived_at`، `due_at`، `submission_key` (یکتا، ضد ارسال تکراری)، `customer_visible_summary` |
-| `customers` | `Customer` | مشتری؛ با موبایل یکتا شناخته می‌شود | `full_name`، `mobile` (یکتا)، `mobile_verified_at` |
+| `customers` | `Customer` | مشتری؛ با موبایل یکتا شناخته می‌شود | `full_name`، `mobile` (یکتا)، `mobile_verified_at`. اگر کاربر پنل با همان موبایل نام بلندتری دارد، `displayName()` و همگام‌سازی همان نام کامل را نگه می‌دارند. |
 | `request_types` | `RequestType` | نوع درخواست (شکستگی، مغایرت، کسری، ...) | `name`، `slug`، `is_active`، `sort_order` |
 | `request_fields` | `RequestField` | فیلد اختصاصی پویا برای هر نوع | `field_key` (یکتا در نوع)، `field_type`، `options` (JSON)، `validation_rules` (JSON)، `is_required`، `is_active`، `sort_order` |
 | `request_field_values` | `RequestFieldValue` | مقدار فیلد پویا برای هر پرونده | `label_snapshot` (برچسب لحظهٔ ثبت)، `value_text`/`value_number`/`value_date` |
@@ -444,7 +444,7 @@ stateDiagram-v2
 1. اگر `submission_key` قبلاً ثبت شده باشد، همان پرونده را برمی‌گرداند (ضد دوبار کلیک).
 2. نوع درخواست فعال را پیدا می‌کند و فیلدهای پویا را با `DynamicFieldService::validate` اعتبارسنجی می‌کند.
 3. چک می‌کند تعداد معیوب از تعداد خرید بیشتر نباشد.
-4. در تراکنش: مشتری را با موبایل پیدا یا ایجاد می‌کند، کد رهگیری می‌سازد (`TrackingCode::generate`)، سررسید را حساب می‌کند (`SlaService::apply`)، پرونده را ذخیره می‌کند، ردیف اول تاریخچه را می‌نویسد، فیلدهای پویا و فایل‌ها را ذخیره می‌کند، حسابرسی و رویداد `ServiceRequestSubmitted` را ثبت می‌کند.
+4. در تراکنش: مشتری را با موبایل پیدا یا ایجاد می‌کند، نام کامل‌تر را نگه می‌دارد (`Customer::preferComplete`؛ نام کاربر پنل با همان موبایل هم لحاظ می‌شود)، کد رهگیری می‌سازد (`TrackingCode::generate`)، سررسید را حساب می‌کند (`SlaService::apply`)، پرونده را ذخیره می‌کند، ردیف اول تاریخچه را می‌نویسد، فیلدهای پویا و فایل‌ها را ذخیره می‌کند، حسابرسی و رویداد `ServiceRequestSubmitted` را ثبت می‌کند. شرح محدودیت طول ندارد (`text`) و در تایم‌لاین کامل نمایش داده می‌شود.
 
 ---
 
@@ -625,6 +625,7 @@ Action::make('approve')
   - `StaffDisplayName`: نماینده فقط اسم خودش را می‌بیند؛ نام بقیه همکاران با نقش (کارشناس / ناظر / …) جایگزین می‌شود. مدیر و ناظر نام واقعی را می‌بینند.
   - `tone()`: کلاس‌های رنگ.
   - `statusColor()`، `statusBadgeClass()` و `statusBadgeHtml()`: بج وضعیت کپسول توپر رنگی با متن سفید و حلقهٔ روشن است (ارجاع شده مشکی، در حال رسیدگی قرمز، در انتظار تخصیص نارنجی، منتظر تأیید نهایی آبی، بسته شده سبز). ردیف مشاهده‌نشده در لیست با `blanchedalmond` مشخص می‌شود.
+  - نام مشتری در لیست‌ها از `Customer::displayName()` می‌آید تا پسوند فروشگاه کوتاه نشود.
 - برای افزودن نوع رویداد تازه به تایم‌لاین، یک حلقه در `RequestTimeline::events()` اضافه کنید و رابطهٔ لازم را در `RELATIONS` بگذارید. کلید فیلتر آن را هم در `filterKey()` و آرایهٔ `$filters` در `timeline.blade.php` تعریف کنید.
 - چون این Bladeها کلاس Tailwind دارند، بعد از تغییرشان `npm run build` لازم است (`theme.css` پوشه‌های `app/Filament` و `resources/views/filament` را اسکن می‌کند).
 

@@ -23,6 +23,13 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
+    protected static function booted(): void
+    {
+        static::saved(function (User $user): void {
+            Customer::syncNameFromStaff($user);
+        });
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active && $this->roles()->exists();

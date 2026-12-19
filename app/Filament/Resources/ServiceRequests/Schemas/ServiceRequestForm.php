@@ -19,14 +19,14 @@ class ServiceRequestForm
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('full_name')->label('نام و نام خانوادگی')->required()->maxLength(120),
+            TextInput::make('full_name')->label('نام و نام خانوادگی')->required()->maxLength(255),
             TextInput::make('mobile')->label('موبایل')->required()->maxLength(20),
             Select::make('request_type_id')->label('نوع درخواست')
                 ->relationship('requestType', 'name', fn ($query) => $query->where('is_active', true)->orderBy('sort_order'))
                 ->required()->live(),
             JalaliDateInput::make('purchase_jalali')->label('تاریخ خرید')->required()->maxToday(),
             TextInput::make('invoice_number')->label('شماره فاکتور')->maxLength(50),
-            Textarea::make('description')->label('شرح')->required()->minLength(10)->columnSpanFull(),
+            Textarea::make('description')->label('شرح')->required()->minLength(10)->rows(8)->columnSpanFull(),
             FileUpload::make('attachments')
                 ->label('مدارک')
                 ->multiple()

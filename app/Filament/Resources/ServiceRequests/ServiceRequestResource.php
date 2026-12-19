@@ -75,7 +75,7 @@ class ServiceRequestResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->with(['customer', 'requestType', 'currentOwner', 'currentUnit', 'currentAssignment']);
+        $query = parent::getEloquentQuery()->with(['customer.panelUser', 'requestType', 'currentOwner', 'currentUnit', 'currentAssignment']);
         $user = auth()->user();
 
         return $user ? $query->visibleTo($user) : $query->whereRaw('0 = 1');
