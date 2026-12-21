@@ -38,7 +38,8 @@ class CustomerPortalTest extends CrmTestCase
         $this->get(route('requests.success'))
             ->assertOk()
             ->assertSee($request->tracking_code)
-            ->assertSee('کارشناس‌های ما به‌زودی با شما تماس می‌گیرند');
+            ->assertSee('کارشناس‌های ما به‌زودی با شما تماس می‌گیرند')
+            ->assertDontSee('ثبت درخواست دیگر');
     }
 
     public function test_incomplete_submission_is_rejected(): void

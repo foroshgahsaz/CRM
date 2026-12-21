@@ -245,9 +245,17 @@ class ManageSettings extends Page
                     continue;
                 }
 
-                MessageTemplate::query()->where('event_key', $row['event_key'])->update([
+                $template = MessageTemplate::query()->where('event_key', $row['event_key'])->first();
+
+                if ($template === null) {
+                    continue;
+                }
+
+                $map = is_array($row['sms_ir_parameter_map'] ?? null) ? $row['sms_ir_parameter_map'] : [];
+
+                $template->update([
                     'sms_ir_template_id' => filled($row['sms_ir_template_id'] ?? null) ? (int) $row['sms_ir_template_id'] : null,
-                    'sms_ir_parameter_map' => $row['sms_ir_parameter_map'] ?? null,
+                    'sms_ir_parameter_map' => SmsIrPattern::sanitizeStoredMap($map, $template->allowed_variables ?? []),
                 ]);
             }
         }

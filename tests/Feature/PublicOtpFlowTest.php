@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\RequestType;
 use App\Models\ServiceRequest;
+use App\Services\AssignmentService;
 use App\Services\CustomerAccessService;
 use App\Services\RequestSubmissionService;
 use App\Sms\LogSmsGateway;
@@ -128,6 +129,35 @@ class PublicOtpFlowTest extends CrmTestCase
             ->assertDontSee('name="full_name"', false);
     }
 
+    public function test_same_mobile_can_submit_again_after_last_ticket_is_assigned(): void
+    {
+        $existing = app(RequestSubmissionService::class)->submitPublicCallback(
+            'مشتری تخصیص',
+            '09124445566',
+            'assigned-then-new',
+        );
+        $admin = $this->staff('system_administrator');
+        $expert = $this->staff('expert');
+        app(AssignmentService::class)->assignInitial(
+            $existing,
+            $admin,
+            $expert->id,
+            null,
+            null,
+            'تخصیص آزمون',
+        );
+
+        $this->post(route('requests.otp.send'), ['mobile' => '09124445566']);
+        $this->post(route('requests.otp.verify'), ['code' => $this->latestOtp()])
+            ->assertRedirect(route('requests.create'))
+            ->assertSessionMissing('existing_open_request');
+
+        $this->get(route('requests.create'))
+            ->assertOk()
+            ->assertSee('نام و نام خانوادگی')
+            ->assertSee('name="full_name"', false);
+    }
+
     public function test_otp_step_primary_button_is_send_code(): void
     {
         $this->post(route('requests.otp.send'), ['mobile' => '09128889900']);
@@ -186,7 +216,8 @@ class PublicOtpFlowTest extends CrmTestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee($request->tracking_code)
-            ->assertSee('کارشناس‌های ما به‌زودی با شما تماس می‌گیرند');
+            ->assertSee('کارشناس‌های ما به‌زودی با شما تماس می‌گیرند')
+            ->assertDontSee('ثبت درخواست دیگر');
     }
 
     public function test_home_page_shows_track_and_submit_nav_links(): void

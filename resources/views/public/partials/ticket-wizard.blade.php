@@ -30,17 +30,11 @@
             @if ($ticketResult['sms'] ?? false)
                 <p class="ticket-copy">پیامک کد رهگیری به شماره شما ارسال می‌شود.</p>
             @endif
-            <a href="{{ route('track.show') }}" class="{{ $btnClass }}">پیگیری درخواست</a>
-            <form method="POST" action="{{ route('requests.otp.edit') }}" class="mt-3">
-                @csrf
-                <input type="hidden" name="source" value="{{ $source }}">
-                <button type="submit" class="ticket-link">ثبت درخواست دیگر</button>
-            </form>
         </div>
     @elseif ($existingOpenRequest)
         <div class="ticket-success text-center">
             <h3 class="ticket-title">درخواست باز دارید</h3>
-            <p class="ticket-copy">برای این شماره یک پرونده هنوز بسته نشده است. تا پایان رسیدگی، ثبت درخواست جدید ممکن نیست.</p>
+            <p class="ticket-copy">برای این شماره یک درخواست هنوز به کارشناس تخصیص نشده است. تا تخصیص، ثبت درخواست جدید ممکن نیست.</p>
             <p class="crm-tracking-code ticket-code" dir="ltr">{{ $existingOpenRequest['tracking_code'] }}</p>
             <a href="{{ $existingOpenRequest['track_url'] }}" class="{{ $btnClass }}">رفتن به پیگیری</a>
             <form method="POST" action="{{ route('requests.otp.edit') }}" class="mt-3">
@@ -53,7 +47,7 @@
         <ol class="ticket-steps">
             <li class="is-done">۱. موبایل</li>
             <li class="is-done">۲. رمز تأیید</li>
-            <li class="is-current">۳. نام</li>
+            <li class="is-current">۳. نام و نام خانوادگی</li>
         </ol>
         <p class="ticket-copy">شماره تأییدشده: <strong dir="ltr">{{ $mobile }}</strong></p>
         <form method="POST" action="{{ route('requests.store') }}" class="ticket-form">
@@ -69,7 +63,7 @@
         <ol class="ticket-steps">
             <li class="is-done">۱. موبایل</li>
             <li class="is-current">۲. رمز تأیید</li>
-            <li>۳. نام</li>
+            <li>۳. نام و نام خانوادگی</li>
         </ol>
         <div class="ticket-mobile-row">
             <span>کد به <strong dir="ltr">{{ $mobile }}</strong> ارسال شد.</span>
@@ -98,7 +92,7 @@
         <ol class="ticket-steps">
             <li class="is-current">۱. موبایل</li>
             <li>۲. رمز تأیید</li>
-            <li>۳. نام</li>
+            <li>۳. نام و نام خانوادگی</li>
         </ol>
         <form method="POST" action="{{ route('requests.otp.send') }}" class="ticket-form">
             @csrf

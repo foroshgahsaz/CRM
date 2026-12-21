@@ -26,6 +26,10 @@ class SmsIrPattern
             ];
         }
 
+        if ($parameters === []) {
+            throw new \InvalidArgumentException('نگاشت پارامتر الگوی پیامک خالی است.');
+        }
+
         return $parameters;
     }
 
@@ -54,13 +58,7 @@ class SmsIrPattern
         $stored = $template->sms_ir_parameter_map;
 
         if (is_array($stored) && $stored !== []) {
-            $clean = [];
-
-            foreach ($stored as $variable => $name) {
-                if (is_string($variable) && is_string($name) && $name !== '') {
-                    $clean[$variable] = $name;
-                }
-            }
+            $clean = self::sanitizeStoredMap($stored, $template->allowed_variables ?? []);
 
             if ($clean !== []) {
                 return $clean;
@@ -68,6 +66,48 @@ class SmsIrPattern
         }
 
         return self::defaultMap($template->event_key, $template->allowed_variables ?? []);
+    }
+
+    /**
+     * @param  array<string|int, mixed>  $stored
+     * @param  list<string>  $allowedVariables
+     * @return array<string, string>
+     */
+    public static function sanitizeStoredMap(array $stored, array $allowedVariables = []): array
+    {
+        $clean = [];
+
+        foreach ($stored as $variable => $name) {
+            if (! is_string($variable) || ! is_string($name) || trim($name) === '') {
+                continue;
+            }
+
+            $variable = self::normalizeName($variable);
+            $name = self::normalizeName($name);
+
+            if ($variable === '' || $name === '') {
+                continue;
+            }
+
+            if ($allowedVariables !== [] && ! in_array($variable, $allowedVariables, true) && in_array($name, $allowedVariables, true)) {
+                [$variable, $name] = [$name, $variable];
+            }
+
+            $clean[$variable] = $name;
+        }
+
+        return $clean;
+    }
+
+    public static function normalizeName(string $value): string
+    {
+        $value = trim($value);
+
+        if (preg_match('/^\{([a-z0-9_]+)\}$/i', $value, $matches) === 1) {
+            return $matches[1];
+        }
+
+        return $value;
     }
 
     /**
