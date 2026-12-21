@@ -17,15 +17,32 @@
             if (! modal) {
                 return;
             }
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const dismissUrl = @json(route('requests.ticket.dismiss'));
             const open = () => {
                 modal.hidden = false;
                 modal.setAttribute('data-open', '1');
                 document.body.classList.add('ticket-modal-open');
             };
             const close = () => {
+                const shouldReset = Boolean(modal.querySelector('[data-ticket-complete]'));
                 modal.hidden = true;
                 modal.removeAttribute('data-open');
                 document.body.classList.remove('ticket-modal-open');
+                if (! shouldReset) {
+                    return;
+                }
+                fetch(dismissUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrf ?? '',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                }).finally(() => {
+                    window.location.replace(window.location.pathname);
+                });
             };
             document.querySelectorAll('[data-open-ticket]').forEach((el) => {
                 el.addEventListener('click', (event) => {

@@ -2,7 +2,7 @@
 
 > مخاطب: توسعه‌دهندهٔ لاراول در سطح متوسط که می‌خواهد بدون دانش قبلی از این پروژه، هر بخش را تغییر دهد یا توسعه بدهد.
 >
-> این سند با نسخهٔ **1.2.59** (فایل `VERSION`) هماهنگ است. اگر کد را تغییر دادید و رفتار یا مسیر فایلی عوض شد، همین سند را هم به‌روز کنید.
+> این سند با نسخهٔ **1.2.60** (فایل `VERSION`) هماهنگ است. اگر کد را تغییر دادید و رفتار یا مسیر فایلی عوض شد، همین سند را هم به‌روز کنید.
 
 ---
 
@@ -1269,6 +1269,7 @@ php artisan optimize:clear && php artisan config:cache && php artisan route:cach
 | POST | `/requests/otp` | `requests.otp.send` | `throttle:otp-send` |
 | POST | `/requests/otp/verify` | `requests.otp.verify` | `throttle:otp-verify` |
 | POST | `/requests/otp/edit` | `requests.otp.edit` | web |
+| POST | `/requests/ticket/dismiss` | `requests.ticket.dismiss` | web |
 | POST | `/requests` | `requests.store` | `throttle:10,1` |
 | GET | `/requests/success` | `requests.success` | web |
 | GET | `/track` | `track.show` | web |
@@ -1294,6 +1295,6 @@ Middleware سراسری (`bootstrap/app.php`): `trustProxies('*')`، `ConfigureS
 | `submission.flow_step` | `enterOtpStep` (`'otp'`) | `create` | نمایش مرحلهٔ کد |
 | `submission.verified` | `verifyOtp` (`true`) | `create`، `StoreServiceRequestRequest` | اجازهٔ دیدن و ارسال فرم |
 | `submission.key` | `verifyOtp` (رشتهٔ تصادفی) | فرم (hidden) و `StoreServiceRequestRequest` | ضد ارسال تکراری / `submission_key` |
-| `submission.result` | `store` | `success` | کد رهگیری برای صفحهٔ موفقیت |
+| `submission.result` | `store` (flash یک‌بارمصرف) | `success` / پاپ‌آپ خانه | کد رهگیری؛ رفرش یا `POST /requests/ticket/dismiss` آن را پاک می‌کند |
 | `tracking.pending_code` | `TrackingController::sendOtp` | `show`، `verifyOtp`، `editCode`، rate limiter | کد رهگیری در انتظار OTP |
 | کوکی `crm_customer_access` | `CustomerAccessService::start` | `resolve` | توکن نشست پیگیری (HttpOnly؛ فقط hash در دیتابیس) |

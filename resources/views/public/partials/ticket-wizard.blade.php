@@ -22,7 +22,7 @@
     @endif
 
     @if ($ticketResult)
-        <div class="ticket-success text-center">
+        <div class="ticket-success text-center" data-ticket-complete>
             <p class="ticket-kicker">درخواست ثبت شد</p>
             <h3 class="ticket-title">کد رهگیری شما</h3>
             <p class="crm-tracking-code ticket-code" dir="ltr">{{ $ticketResult['tracking_code'] }}</p>
@@ -32,7 +32,7 @@
             @endif
         </div>
     @elseif ($existingOpenRequest)
-        <div class="ticket-success text-center">
+        <div class="ticket-success text-center" data-ticket-complete>
             <h3 class="ticket-title">درخواست باز دارید</h3>
             <p class="ticket-copy">برای این شماره یک درخواست هنوز به کارشناس تخصیص نشده است. تا تخصیص، ثبت درخواست جدید ممکن نیست.</p>
             <p class="crm-tracking-code ticket-code" dir="ltr">{{ $existingOpenRequest['tracking_code'] }}</p>

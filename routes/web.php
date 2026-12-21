@@ -25,6 +25,7 @@ Route::middleware('throttle:otp-verify')->group(function () {
 
 Route::get('/requests/new', [SubmissionController::class, 'create'])->name('requests.create');
 Route::post('/requests/otp/edit', [SubmissionController::class, 'editMobile'])->name('requests.otp.edit');
+Route::post('/requests/ticket/dismiss', [SubmissionController::class, 'dismiss'])->name('requests.ticket.dismiss');
 Route::post('/requests', [SubmissionController::class, 'store'])->middleware('throttle:10,1')->name('requests.store');
 Route::get('/requests/success', [SubmissionController::class, 'success'])->name('requests.success');
 

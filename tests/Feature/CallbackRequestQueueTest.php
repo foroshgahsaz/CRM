@@ -3,11 +3,16 @@
 namespace Tests\Feature;
 
 use App\Enums\RequestStatus;
+use App\Filament\Resources\ServiceRequests\Pages\ListServiceRequests;
+use App\Filament\Resources\ServiceRequests\Pages\ViewServiceRequest;
 use App\Models\ServiceRequest;
 use App\Services\AssignmentService;
 use App\Services\RequestSubmissionService;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Livewire;
 use Tests\CrmTestCase;
 
 class CallbackRequestQueueTest extends CrmTestCase
@@ -42,6 +47,18 @@ class CallbackRequestQueueTest extends CrmTestCase
 
         $this->actingAs($expert)->get('/admin/service-requests/'.$request->id)->assertOk();
         $this->actingAs($representative)->get('/admin/service-requests/'.$request->id)->assertNotFound();
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($expert);
+        Livewire::test(ViewServiceRequest::class, ['record' => $request->id])
+            ->assertOk()
+            ->assertActionVisible('takeUnassigned')
+            ->assertSee('پذیرش درخواست');
+        Livewire::test(ListServiceRequests::class)
+            ->assertOk()
+            ->assertSee('پذیرش درخواست')
+            ->assertSee('در انتظار تخصیص')
+            ->assertActionVisible(TestAction::make('takeUnassigned')->table($request));
 
         $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $expert->id,

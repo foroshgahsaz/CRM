@@ -11,6 +11,7 @@ use App\Services\RequestSubmissionService;
 use App\Services\SettingsService;
 use App\Support\MobileNumber;
 use App\Support\TicketWizardState;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -112,10 +113,22 @@ class SubmissionController extends Controller
 
     public function editMobile(Request $request): RedirectResponse
     {
-        $request->session()->forget(['submission.flow_step', 'submission.verified', 'submission.key', 'existing_open_request', 'submission.result']);
+        $this->forgetWizard($request);
 
         return $this->redirectAfterWizard($request)
             ->withInput(['mobile' => $request->session()->get('submission.mobile')]);
+    }
+
+    public function dismiss(Request $request): RedirectResponse|JsonResponse
+    {
+        $this->forgetWizard($request);
+        $request->session()->forget('submission.mobile');
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return $this->redirectAfterWizard($request);
     }
 
     public function store(StoreServiceRequestRequest $request): RedirectResponse
@@ -133,7 +146,7 @@ class SubmissionController extends Controller
         );
 
         $request->session()->forget(['submission.verified', 'submission.key', 'submission.mobile', 'submission.flow_step']);
-        $request->session()->put('submission.result', [
+        $request->session()->flash('submission.result', [
             'tracking_code' => $serviceRequest->tracking_code,
             'sms' => app(SettingsService::class)->getBool('sms_enabled', false),
         ]);
@@ -154,6 +167,17 @@ class SubmissionController extends Controller
         }
 
         return view('public.requests.success', $result);
+    }
+
+    private function forgetWizard(Request $request): void
+    {
+        $request->session()->forget([
+            'submission.flow_step',
+            'submission.verified',
+            'submission.key',
+            'existing_open_request',
+            'submission.result',
+        ]);
     }
 
     private function enterOtpStep(Request $request, string $mobile): void
