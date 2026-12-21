@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\OtpPurpose;
 use App\Exceptions\WorkflowException;
 use App\Models\OtpChallenge;
+use App\Models\ServiceRequest;
 use App\Models\User;
 use App\Support\MobileNumber;
 use Filament\Facades\Filament;
@@ -49,7 +50,14 @@ class OtpService
             'ip_address' => $ip,
         ]);
 
-        $this->otpSms->send($mobile, $code, 'otp:'.$challenge->id);
+        $serviceRequestId = null;
+
+        if (is_string($trackingCode) && $trackingCode !== '') {
+            $foundId = ServiceRequest::query()->where('tracking_code', $trackingCode)->value('id');
+            $serviceRequestId = is_numeric($foundId) ? (int) $foundId : null;
+        }
+
+        $this->otpSms->send($mobile, $code, 'otp:'.$challenge->id, $serviceRequestId);
 
         if (config('crm.otp_debug')) {
             Log::warning('crm.otp_debug', [

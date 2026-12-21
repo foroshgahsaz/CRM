@@ -16,7 +16,7 @@ class OtpSmsDelivery
         private OtpSmsSenderFactory $senders,
     ) {}
 
-    public function send(string $mobile, string $code, string $idempotencyKey): void
+    public function send(string $mobile, string $code, string $idempotencyKey, ?int $serviceRequestId = null): void
     {
         $existing = SmsLog::query()->where('idempotency_key', $idempotencyKey)->first();
 
@@ -38,6 +38,7 @@ class OtpSmsDelivery
                 $idempotencyKey,
                 $provider,
                 SmsStatus::Failed,
+                $serviceRequestId,
                 null,
                 'provider',
                 $exception->getMessage(),
@@ -52,6 +53,7 @@ class OtpSmsDelivery
             $idempotencyKey,
             $provider,
             SmsStatus::Sent,
+            $serviceRequestId,
             null,
             null,
             null,
@@ -64,7 +66,7 @@ class OtpSmsDelivery
             [
                 'notification_type' => 'otp',
                 'channel' => 'sms',
-                'service_request_id' => null,
+                'service_request_id' => $serviceRequestId,
                 'status' => SmsStatus::Sent->value,
                 'delivered_at' => now(),
                 'failure_reason' => null,
@@ -89,6 +91,7 @@ class OtpSmsDelivery
         string $idempotencyKey,
         string $provider,
         SmsStatus $status,
+        ?int $serviceRequestId,
         ?string $reference,
         ?string $errorCode,
         ?string $errorMessage,
@@ -101,7 +104,7 @@ class OtpSmsDelivery
                 [
                     'recipient' => $mobile,
                     'event_key' => 'otp',
-                    'service_request_id' => null,
+                    'service_request_id' => $serviceRequestId,
                     'provider' => $provider,
                     'provider_reference' => $reference,
                     'status' => $status,
