@@ -183,7 +183,22 @@ class ServiceRequest extends Model
                         ->where('status', RequestStatus::AwaitingUnitClaim->value);
                 });
             }
+
+            if ($user->can('requests.take_unassigned')) {
+                $query->orWhere(fn (Builder $inner) => $inner->unassignedPending());
+            }
         });
+    }
+
+    /**
+     * @param  Builder<ServiceRequest>  $query
+     * @return Builder<ServiceRequest>
+     */
+    public function scopeUnassignedPending(Builder $query): Builder
+    {
+        return $query
+            ->whereNull('current_owner_id')
+            ->where('status', RequestStatus::PendingAssignment->value);
     }
 
     /**
@@ -221,6 +236,12 @@ class ServiceRequest extends Model
     public function isReadOnly(): bool
     {
         return $this->status === RequestStatus::Archived;
+    }
+
+    public function isUnassignedPending(): bool
+    {
+        return $this->current_owner_id === null
+            && $this->status === RequestStatus::PendingAssignment;
     }
 
     /**

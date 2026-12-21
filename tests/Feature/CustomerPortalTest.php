@@ -4,21 +4,16 @@ namespace Tests\Feature;
 
 use App\Enums\OtpPurpose;
 use App\Models\OtpChallenge;
-use App\Models\RequestType;
 use App\Models\ServiceRequest;
 use App\Models\SmsLog;
 use App\Services\CustomerAccessService;
 use App\Sms\LogSmsGateway;
-use Illuminate\Http\UploadedFile;
 use Tests\CrmTestCase;
 
 class CustomerPortalTest extends CrmTestCase
 {
     public function test_customer_can_verify_mobile_and_submit_a_request_once(): void
     {
-        $type = RequestType::query()->where('slug', 'breakage')->firstOrFail();
-        [$year, $month, $day] = [1404, 6, 15];
-
         $this->post(route('requests.otp.send'), ['mobile' => '09121111111'])->assertRedirect();
         $code = $this->latestOtp();
 
@@ -26,25 +21,24 @@ class CustomerPortalTest extends CrmTestCase
         $key = session('submission.key');
         $this->assertNotEmpty($key);
 
-        $payload = [
+        $this->post(route('requests.store'), [
             'full_name' => 'نسترن کریمی',
-            'request_type_id' => $type->id,
-            'purchase_jalali' => "{$year}/{$month}/{$day}",
-            'description' => 'کالای دریافتی شکسته است و نیاز به رسیدگی دارد.',
             'submission_key' => $key,
-        ];
-
-        $payload['attachments'] = [UploadedFile::fake()->image('invoice.jpg')];
-
-        $this->post(route('requests.store'), $payload)->assertRedirect(route('requests.success'));
-        $this->post(route('requests.store'), $payload)->assertSessionHasErrors('submission_key');
+        ])->assertRedirect(route('requests.success'));
+        $this->post(route('requests.store'), [
+            'full_name' => 'نسترن کریمی',
+            'submission_key' => $key,
+        ])->assertSessionHasErrors('submission_key');
 
         $this->assertSame(1, ServiceRequest::query()->count());
         $request = ServiceRequest::query()->firstOrFail();
-        $this->assertNotNull($request->purchase_date);
+        $this->assertSame('callback', $request->requestType->slug);
         $this->assertMatchesRegularExpression('/^RQ-[A-Z0-9]{10}$/', $request->tracking_code);
 
-        $this->get(route('requests.success'))->assertOk()->assertSee($request->tracking_code);
+        $this->get(route('requests.success'))
+            ->assertOk()
+            ->assertSee($request->tracking_code)
+            ->assertSee('کارشناس‌های ما به‌زودی با شما تماس می‌گیرند');
     }
 
     public function test_incomplete_submission_is_rejected(): void
@@ -53,41 +47,7 @@ class CustomerPortalTest extends CrmTestCase
 
         $this->post(route('requests.store'), [
             'submission_key' => session('submission.key'),
-        ])->assertSessionHasErrors(['full_name', 'request_type_id', 'description']);
-
-        $this->assertSame(0, ServiceRequest::query()->count());
-    }
-
-    public function test_inactive_request_type_cannot_be_submitted(): void
-    {
-        $type = RequestType::query()->where('slug', 'shortage')->firstOrFail();
-        $type->update(['is_active' => false]);
-        [$year, $month, $day] = [1404, 6, 15];
-        $this->verifyMobile('09123333333');
-
-        $this->post(route('requests.store'), [
-            'full_name' => 'مشتری آزمایشی',
-            'request_type_id' => $type->id,
-            'purchase_jalali' => "{$year}/{$month}/{$day}",
-            'description' => 'شرح کافی برای ثبت درخواست آزمایشی.',
-            'submission_key' => session('submission.key'),
-        ])->assertSessionHasErrors('request_type_id');
-    }
-
-    public function test_invalid_attachment_is_rejected(): void
-    {
-        $type = RequestType::query()->where('slug', 'breakage')->firstOrFail();
-        [$year, $month, $day] = [1404, 6, 15];
-        $this->verifyMobile('09124444444');
-
-        $this->post(route('requests.store'), [
-            'full_name' => 'مشتری آزمایشی',
-            'request_type_id' => $type->id,
-            'purchase_jalali' => "{$year}/{$month}/{$day}",
-            'description' => 'شرح کافی برای ثبت درخواست آزمایشی.',
-            'submission_key' => session('submission.key'),
-            'attachments' => [UploadedFile::fake()->create('shell.php', 20, 'application/x-php')],
-        ])->assertSessionHasErrors('attachments.0');
+        ])->assertSessionHasErrors(['full_name']);
 
         $this->assertSame(0, ServiceRequest::query()->count());
     }
@@ -156,8 +116,8 @@ class CustomerPortalTest extends CrmTestCase
 
     public function test_customer_session_cannot_open_another_request(): void
     {
-        $first = $this->submit('09120001111', 'کلید اول برای جداسازی پرونده‌ها');
-        $second = $this->submit('09120002222', 'کلید دوم برای جداسازی پرونده‌ها');
+        $first = $this->submit('09120001111', 'مشتری پرونده اول');
+        $second = $this->submit('09120002222', 'مشتری پرونده دوم');
         $this->openTracking($first);
 
         $this->get(route('track.show'))
@@ -176,22 +136,16 @@ class CustomerPortalTest extends CrmTestCase
         $this->post(route('requests.otp.verify'), ['code' => $this->latestOtp()])->assertRedirect();
     }
 
-    private function submit(string $mobile, string $description): ServiceRequest
+    private function submit(string $mobile, string $fullName): ServiceRequest
     {
-        $type = RequestType::query()->where('slug', 'mismatch')->firstOrFail();
-        [$year, $month, $day] = [1404, 6, 15];
         $this->verifyMobile($mobile);
 
         $this->post(route('requests.store'), [
-            'full_name' => 'مشتری پیگیری',
-            'request_type_id' => $type->id,
-            'purchase_jalali' => "{$year}/{$month}/{$day}",
-            'description' => $description,
+            'full_name' => $fullName,
             'submission_key' => session('submission.key'),
-            'attachments' => [UploadedFile::fake()->image('proof.jpg')],
         ])->assertRedirect(route('requests.success'));
 
-        return ServiceRequest::query()->where('description', $description)->firstOrFail();
+        return ServiceRequest::query()->whereHas('customer', fn ($query) => $query->where('full_name', $fullName))->latest('id')->firstOrFail();
     }
 
     private function openTracking(ServiceRequest $request): void

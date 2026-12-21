@@ -48,6 +48,26 @@ class RequestSubmissionService
         return $this->persist($input, $files, $mobile, $submissionKey, null);
     }
 
+    public function submitPublicCallback(string $fullName, string $mobile, string $submissionKey): ServiceRequest
+    {
+        $mobile = MobileNumber::normalize($mobile);
+
+        if ($mobile === null) {
+            throw new WorkflowException('شماره موبایل تأییدشده معتبر نیست.');
+        }
+
+        $type = RequestType::ensureCallback();
+
+        return $this->persist([
+            'full_name' => $fullName,
+            'request_type_id' => $type->id,
+            'purchase_date' => now()->toDateString(),
+            'description' => 'درخواست تماس از سایت. کارشناس با مشتری تماس بگیرد.',
+            'fields' => [],
+            'attachments_required' => false,
+        ], [], $mobile, $submissionKey, null);
+    }
+
     /**
      * @param  array<string, mixed>  $input
      * @param  list<UploadedFile>  $files
@@ -141,7 +161,7 @@ class RequestSubmissionService
                 ]);
             }
 
-            if ($files === []) {
+            if (($input['attachments_required'] ?? true) && $files === []) {
                 throw ValidationException::withMessages([
                     'attachments' => 'بارگذاری حداقل یک مدرک الزامی است.',
                 ]);
@@ -213,5 +233,4 @@ class RequestSubmissionService
             return $request;
         });
     }
-
 }

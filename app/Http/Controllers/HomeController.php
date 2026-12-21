@@ -3,25 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Models\RequestType;
+use App\Support\TicketWizardState;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function index(): View
+    public function __construct(private TicketWizardState $wizard) {}
+
+    public function index(Request $request): View
     {
         $types = Schema::hasTable('request_types')
-            ? RequestType::query()->active()->with('activeFields')->orderBy('sort_order')->get()
+            ? RequestType::query()->active()->where('slug', '!=', RequestType::CALLBACK_SLUG)->get()
             : collect();
 
-        $prefill = session('submission.prefill', []);
-        if (! is_array($prefill)) {
-            $prefill = [];
-        }
-
-        return view('public.home', [
+        return view('public.home', $this->wizard->for($request) + [
             'types' => $types,
-            'prefill' => $prefill,
+            'source' => 'home',
+            'variant' => 'premium',
         ]);
     }
 }

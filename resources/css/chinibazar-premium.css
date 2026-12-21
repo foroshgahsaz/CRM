@@ -43,3 +43,23 @@ footer{border-top:1px solid #dfe7df;color:#718077;line-height:2}.foot a{color:#0
 .top-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .top-cta--secondary{background:transparent;border:1.5px solid var(--site-primary);color:var(--site-primary);box-shadow:none;padding:11px 13px;font-size:12px}
 .top-cta--secondary:hover{opacity:1;transform:none;background:color-mix(in srgb,var(--site-primary) 8%,transparent)}
+body.ticket-modal-open{overflow:hidden}
+.ticket-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}
+.ticket-modal[hidden]{display:none}
+.ticket-modal-backdrop{position:absolute;inset:0;background:#0b241ccc;backdrop-filter:blur(8px)}
+.ticket-modal-card{position:relative;z-index:1;width:min(100%,440px);background:#fff;border-radius:24px;padding:26px 24px 28px;box-shadow:0 24px 60px #06322640}
+.ticket-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.ticket-modal-head h2{margin:0;font-size:22px;color:#1d4436}
+.ticket-modal-close{border:0;background:#e8f0eb;width:36px;height:36px;border-radius:12px;font-size:22px;line-height:1;cursor:pointer;color:#173d32}
+.ticket-modal-lead{margin:0 0 18px;font-size:13px;color:#718077;line-height:1.9}
+.ticket-wizard .ticket-steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none;font-size:12px;font-weight:700}
+.ticket-wizard .ticket-steps li{border-radius:999px;padding:6px 10px;background:#f1f5f2;color:#6b7c73}
+.ticket-wizard .ticket-steps li.is-current,.ticket-wizard .ticket-steps li.is-done{background:#e2ede6;color:#1e4d3e}
+.ticket-wizard .ticket-form{display:grid;gap:12px}
+.ticket-wizard .ticket-form .field{margin:0}
+.ticket-wizard .ticket-copy{font-size:13px;line-height:1.9;color:#4b5d54;margin:0 0 12px}
+.ticket-wizard .ticket-mobile-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#f6faf7;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.ticket-wizard .ticket-link{border:0;background:none;color:#075b49;font:inherit;font-weight:700;cursor:pointer}
+.ticket-wizard .ticket-kicker{color:#075b49;font-size:13px;font-weight:800;margin:0 0 6px}
+.ticket-wizard .ticket-title{margin:0 0 10px;font-size:20px;color:#1d4436}
+.ticket-wizard .ticket-code{margin:12px 0 16px}

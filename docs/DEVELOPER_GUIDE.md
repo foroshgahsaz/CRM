@@ -2,7 +2,7 @@
 
 > مخاطب: توسعه‌دهندهٔ لاراول در سطح متوسط که می‌خواهد بدون دانش قبلی از این پروژه، هر بخش را تغییر دهد یا توسعه بدهد.
 >
-> این سند با نسخهٔ **1.2.17** (فایل `VERSION`) هماهنگ است. اگر کد را تغییر دادید و رفتار یا مسیر فایلی عوض شد، همین سند را هم به‌روز کنید.
+> این سند با نسخهٔ **1.2.57** (فایل `VERSION`) هماهنگ است. اگر کد را تغییر دادید و رفتار یا مسیر فایلی عوض شد، همین سند را هم به‌روز کنید.
 
 ---
 
@@ -67,10 +67,10 @@
 
 ### چرخهٔ عمر یک درخواست به زبان ساده
 
-1. مشتری شماره موبایل را وارد می‌کند، کد OTP می‌گیرد و تأیید می‌کند.
-2. فرم درخواست را پر می‌کند (نوع درخواست، تاریخ خرید، شرح، فیلدهای اختصاصی، مدارک) و **کد رهگیری** مثل `RQ-AB12CD34EF` می‌گیرد.
-3. درخواست در پنل با وضعیت «در انتظار تخصیص» ظاهر می‌شود.
-4. مدیر آن را به یک **کارشناس** یا یک **واحد سازمانی** ارجاع می‌دهد (هر ارجاع = یک «مأموریت» یا `RequestAssignment`).
+1. مشتری روی «ثبت درخواست» می‌زند (پاپ‌آپ در صفحهٔ اصلی یا `/requests/new`)، شماره موبایل را وارد می‌کند، کد OTP می‌گیرد و تأیید می‌کند.
+2. نام و نام خانوادگی را می‌نویسد و **کد رهگیری** مثل `RQ-AB12CD34EF` می‌گیرد؛ پیامک همان کد را می‌فرستد و به او گفته می‌شود کارشناسان تماس می‌گیرند. نوع پروندهٔ عمومی `callback` است؛ فرم نوع/تاریخ/مدارک در سایت نیست.
+3. درخواست در پنل «درخواست‌ها» با وضعیت «در انتظار تخصیص» ظاهر می‌شود.
+4. کارشناس با مجوز `requests.take_unassigned` پرونده را می‌پذیرد، یا مدیر آن را به یک **کارشناس** یا **واحد سازمانی** ارجاع می‌دهد (هر ارجاع = یک «مأموریت» یا `RequestAssignment`).
 5. کارشناس پرونده را باز می‌کند (وضعیت خودکار «در حال رسیدگی» می‌شود)، توضیح می‌نویسد، در صورت نیاز از مشتری مدرک می‌خواهد، و در پایان «اتمام کارشناسی» می‌زند.
 6. مدیر تأیید نهایی می‌کند (و معمولاً همزمان می‌بندد) یا رد می‌کند و پرونده برای اصلاح برمی‌گردد.
 7. پرونده بسته و در صورت نیاز بایگانی یا بازگشایی می‌شود.
@@ -392,8 +392,9 @@ stateDiagram-v2
 
 | انتقال | فایل و متد | Policy (ability) | دکمه در پنل |
 | --- | --- | --- | --- |
-| ثبت مشتری ← `pending_assignment` | `RequestSubmissionService::submitPublic()` | — (OTP) | — |
+| ثبت مشتری ← `pending_assignment` | `RequestSubmissionService::submitPublicCallback()` | — (OTP + نام) | پاپ‌آپ / `/requests/new` |
 | ثبت داخلی ← `pending_assignment` | `RequestSubmissionService::submitInternal()` | `create` | «ایجاد» در لیست درخواست‌ها |
+| پذیرش صف تخصیص‌نشده | `AssignmentService::takeUnassigned()` | `takeUnassigned` | «پذیرش درخواست» |
 | تخصیص اولیه | `AssignmentService::assignInitial()` | `assign` | «تخصیص» |
 | ارجاع مجدد | `AssignmentService::reassign()` | `reassign` | «ارجاع مجدد» |
 | پذیرش در واحد | `AssignmentService::claim()` | `claim` | «پذیرش در واحد» |
@@ -422,9 +423,9 @@ stateDiagram-v2
 | سرویس | مسئولیت | متدهای عمومی | فراخواننده‌ها |
 | --- | --- | --- | --- |
 | `WorkflowService` | تنها نقطهٔ تغییر وضعیت + ثبت تاریخچه | `transition($request, $to, $actor, $reason, $metadata)` | همهٔ سرویس‌های گردش کار |
-| `AssignmentService` | ارجاع، پذیرش، تکمیل؛ قفل و ثابت‌ها | `assignInitial`، `reassign`، `claim`، `openCorrection`، `openReopened`، `complete` | `ViewServiceRequest`، `FinalApprovalService` |
+| `AssignmentService` | ارجاع، پذیرش، تکمیل؛ قفل و ثابت‌ها | `assignInitial`، `takeUnassigned`، `reassign`، `claim`، `openCorrection`، `openReopened`، `complete` | `ViewServiceRequest`، `FinalApprovalService` |
 | `FinalApprovalService` | تأیید، رد، بستن، بایگانی، بازگشایی | `approve`، `reject`، `close`، `archive`، `reopen` | `ViewServiceRequest` |
-| `RequestSubmissionService` | ساخت پرونده (مشتری/داخلی) و دریافت مدرک تکمیلی | `submitPublic`، `submitInternal`، `receiveSupplement` | `SubmissionController`، `CreateServiceRequest`، `TrackingController` |
+| `RequestSubmissionService` | ساخت پرونده (مشتری/داخلی) و دریافت مدرک تکمیلی | `submitPublicCallback`، `submitPublic`، `submitInternal`، `receiveSupplement` | `SubmissionController`، `CreateServiceRequest`، `TrackingController` |
 | `RequestMessageService` | پیام‌ها و یادداشت‌ها | `addExpertNote`، `addReviewResult`، `addInternalNote`، `addAdminNote`، `requestCustomerInformation`، `correct` | `ViewServiceRequest` |
 | `RequestViewService` | ثبت مشاهده و شروع خودکار رسیدگی | `record($request, $viewer)` | `ViewServiceRequest::mount` |
 | `DynamicFieldService` | اعتبارسنجی و ذخیرهٔ فیلدهای پویا | `validate`، `store`، `rulesFor`، `isAllowedStoredRule` | `RequestSubmissionService`، `FieldsRelationManager` |
@@ -487,15 +488,16 @@ sequenceDiagram
     U->>C: POST /requests/otp/verify (code)
     C->>O: verify(...)
     C->>S: regenerate + submission.verified=true + submission.key
-    C-->>U: 302 → /requests/new (فرم کامل درخواست)
-    U->>C: POST /requests (فرم + فایل‌ها + submission_key)
-    C-->>U: 302 → /requests/success (کد رهگیری)
+    C-->>U: 302 → /requests/new (فرم نام)
+    U->>C: POST /requests (full_name + submission_key)
+    C-->>U: 302 → /requests/success (کد رهگیری + پیام تماس کارشناس)
 ```
 
-- مرحلهٔ فعلی کاملاً از session خوانده می‌شود: `create()` متغیرهای `verified`، `mobile`، `otpStep`، `otpLength` و `resendRemaining` را به view می‌دهد.
+- مرحلهٔ فعلی از `TicketWizardState` و session خوانده می‌شود: موبایل → OTP → نام → نتیجه (کد رهگیری) یا درخواست باز.
+- در صفحهٔ اصلی همان ویزارد داخل پاپ‌آپ است (`source=home`) و بعد از هر POST به `route('home')` برمی‌گردد.
 - «ویرایش شماره» (`editMobile`) کلیدهای `flow_step`، `verified` و `key` را پاک می‌کند و شماره قبلی را در فیلد می‌گذارد.
 - اگر قبل از پایان زمان ارسال مجدد دوباره «دریافت رمز» زده شود، کد جدید صادر نمی‌شود و فقط مرحلهٔ کد دوباره نمایش داده می‌شود.
-- `StoreServiceRequestRequest` علاوه بر قواعد عادی، چک می‌کند `submission.verified` در session درست باشد، `submission_key` با session برابر باشد و تاریخ شمسی معتبر و در آینده نباشد. تاریخ شمسی را به `purchase_date` میلادی تبدیل و به request اضافه می‌کند.
+- `StoreServiceRequestRequest` فقط `full_name` و `submission_key` را می‌گیرد و چک می‌کند `submission.verified` در session درست باشد و `submission_key` با session برابر باشد. نوع پرونده `callback` را سرویس می‌سازد.
 
 ### جریان پیگیری
 
@@ -634,7 +636,8 @@ Action::make('approve')
 `ServiceRequestResource::getEloquentQuery()` اسکوپ `ServiceRequest::scopeVisibleTo($user)` را اعمال می‌کند. با `requests.view_all` همه را می‌بیند. در غیر این صورت فقط این‌ها را می‌بیند:
 - پرونده‌هایی که مسئول فعلی آن است؛
 - پرونده‌هایی که قبلاً در آن‌ها مأموریت داشته است؛
-- پرونده‌های «در انتظار پذیرش» واحد خودش (اگر `requests.assign` داشته باشد).
+- پرونده‌های «در انتظار پذیرش» واحد خودش (اگر `requests.assign` داشته باشد)؛
+- پرونده‌های تخصیص‌نشدهٔ `pending_assignment` (اگر `requests.take_unassigned` داشته باشد — نقش کارشناس).
 
 > اگر جایی پرونده‌ها را کوئری می‌گیرید (ویجت، گزارش، export)، **حتماً** `visibleTo($user)` را اعمال کنید.
 
@@ -644,7 +647,7 @@ Action::make('approve')
 
 ### منبع حقیقت: `app/Support/PermissionCatalog.php`
 
-- `permissions()`: نام همهٔ مجوزها + برچسب فارسی (۲۹ مجوز، مثل `requests.approve`).
+- `permissions()`: نام همهٔ مجوزها + برچسب فارسی (مثل `requests.approve`).
 - `roles()`: چهار نقش پایه: `super_admin` (مدیر ارشد)، `system_administrator` (مدیر عملیاتی)، `expert` (کارشناس)، `auditor` (ناظر).
 - `forRole($role)`: مجوزهای پیش‌فرض هر نقش پایه.
 
@@ -660,12 +663,13 @@ Action::make('approve')
 
 | ability | مجوز | شرط اضافه |
 | --- | --- | --- |
-| `viewAny` / `view` | `view_all` یا `view_related` | برای `view_related`: مسئول فعلی، مأموریت قبلی، یا واحد منتظر پذیرش |
+| `viewAny` / `view` | `view_all` یا `view_related` | برای `view_related`: مسئول فعلی، مأموریت قبلی، واحد منتظر پذیرش، یا صف تخصیص‌نشده با `take_unassigned` |
 | `viewSensitive` | `view_sensitive` | + `view` |
-| `viewAdminNotes` | `view_sensitive` یا `add_admin_note` | + `view` |
+| `viewAdminNotes` | `add_admin_note` یا `view_all` | + `view` |
 | `create` | `create_internal` | — |
 | `assign` | `assign` | وضعیت `pending_assignment` یا `awaiting_unit_claim` |
 | `reassign` | `reassign` | مسئول فعال (یا `view_all`)، وضعیت `assigned`/`in_progress`/`waiting_customer`، بایگانی نباشد |
+| `takeUnassigned` | `take_unassigned` | `pending_assignment` و بدون مسئول |
 | `claim` | `assign` | `awaiting_unit_claim` و عضو همان واحد |
 | `reply` | `reply` | مسئول فعال، `assigned`/`in_progress` |
 | `addInternalNote` / `addAdminNote` | `add_internal_note` / `add_admin_note` | + `view` |
@@ -731,7 +735,7 @@ Action::make('approve')
 
 | رویداد | ارسال از | متد listener | اعلان پنل به | پیامک مشتری (`event_key`) |
 | --- | --- | --- | --- | --- |
-| `ServiceRequestSubmitted` | `RequestSubmissionService` | `handleSubmitted` | دارندگان `requests.assign` | `request_submitted` |
+| `ServiceRequestSubmitted` | `RequestSubmissionService` | `handleSubmitted` | دارندگان `requests.assign` یا `requests.take_unassigned` | `request_submitted` |
 | `ServiceRequestAssigned` | `AssignmentService::transfer` | `handleAssigned` | کاربر مقصد، یا اعضای واحد با `requests.assign` | — |
 | `AssignmentFirstViewed` | `RequestViewService` | `handleFirstView` | دارندگان `requests.assign` | — |
 | `CustomerSupplementReceived` | `RequestSubmissionService::receiveSupplement` | `handleSupplement` | مسئول فعلی | — |
@@ -812,7 +816,7 @@ app(AuditLogService::class)->record('request.approved', $subjectModel, 'success'
 
 - **JS**: فقط `resources/js/jalali-datepicker.js` (اتصال تقویم) و اسکریپت‌های کوچک inline:
   - تایمر ارسال مجدد OTP در `public/partials/otp-resend-timer.blade.php` (با `@once`)
-  - نمایش فیلدهای پویای نوع انتخاب‌شده در `public/requests/create.blade.php`
+  - پاپ‌آپ ثبت درخواست در `public/partials/ticket-modal.blade.php`
 - **Livewire و Alpine در صفحات عمومی بارگذاری نمی‌شوند.** از `wire:*` یا `x-data` در `resources/views/public` استفاده نکنید (به بخش ۲۴ مراجعه کنید).
 
 ### تقویم شمسی
@@ -844,6 +848,7 @@ npm run build    # بعد از هر تغییر CSS/JS یا اضافه کردن �
 | `TrackingCode` | `generate()`، `normalize()` | کد `RQ-` + ۱۰ کاراکتر؛ نرمال‌سازی ورودی مشتری (حروف بزرگ، ارقام فارسی، بدون `RQ-`) |
 | `JalaliDate` | `format()`، `formatDate()`، `toGregorianDate()`، `months()` | نمایش شمسی و تبدیل ورودی شمسی به میلادی |
 | `PermissionCatalog` | `permissions()`، `roles()`، `forRole()` | کاتالوگ مجوزها |
+| `TicketWizardState` | `for($request)` | مرحلهٔ ویزارد ثبت عمومی (موبایل / OTP / نام / نتیجه) |
 | `MysqlConnectionConfig` | `host()`، `port()`، ... | خواندن تنظیمات MySQL از `DB_*` یا `MYSQL_*` (Runflare/Kubernetes) |
 
 ---
@@ -906,9 +911,9 @@ npm run build    # بعد از هر تغییر CSS/JS یا اضافه کردن �
 | --- | --- |
 | متن/ظاهر صفحهٔ اصلی را عوض کنم | `resources/views/public/home.blade.php`، `resources/css/app.css` |
 | هدر/فوتر/منوی عمومی را عوض کنم | `resources/views/public/layout.blade.php` |
-| فرم ثبت درخواست مشتری را عوض کنم | `resources/views/public/requests/create.blade.php`، `app/Http/Requests/StoreServiceRequestRequest.php`، `SubmissionController::store` |
+| فرم ثبت درخواست مشتری را عوض کنم | `resources/views/public/partials/ticket-wizard.blade.php`، `ticket-modal.blade.php`، `StoreServiceRequestRequest`، `SubmissionController`، `RequestSubmissionService::submitPublicCallback` |
 | صفحهٔ نتیجهٔ پیگیری مشتری را عوض کنم | `resources/views/public/track/case.blade.php`، `TrackingController::customerPayload` |
-| مرحلهٔ OTP، تایمر یا ویرایش شماره را عوض کنم | `SubmissionController`، `TrackingController`، `public/requests/create.blade.php`، `public/track/form.blade.php`، `public/partials/otp-resend-timer.blade.php` |
+| مرحلهٔ OTP، تایمر یا ویرایش شماره را عوض کنم | `SubmissionController`، `TrackingController`، `public/partials/ticket-wizard.blade.php`، `public/track/form.blade.php`، `public/partials/otp-resend-timer.blade.php` |
 | طول/اعتبار/فاصلهٔ ارسال OTP را عوض کنم | پنل ← تنظیمات سامانه (بدون کد) |
 | متن پیامک OTP را عوض کنم | پنل SMS.ir (الگو) + `SMSIR_OTP_TEMPLATE_ID` |
 | متن پیامک‌های اطلاع‌رسانی را عوض کنم | پنل ← قالب پیامک (بدون کد) |
@@ -933,9 +938,9 @@ npm run build    # بعد از هر تغییر CSS/JS یا اضافه کردن �
 1. **Migration**: `php artisan make:migration add_postal_code_to_service_requests_table` ← `$table->string('postal_code', 10)->nullable();`
 2. **مدل** `app/Models/ServiceRequest.php`: به `#[Fillable([...])]` اضافه کنید (و در صورت نیاز به `casts()`).
 3. **Factory** `database/factories/ServiceRequestFactory.php`.
-4. **فرم مشتری** `resources/views/public/requests/create.blade.php`: یک `<label>` + `<input name="postal_code" value="{{ old('postal_code') }}" class="crm-input font-normal">`.
-5. **اعتبارسنجی** `app/Http/Requests/StoreServiceRequestRequest.php` ← `'postal_code' => ['nullable', 'digits:10']`.
-6. **کنترلر** `SubmissionController::store`: کلید را به آرایهٔ `$request->safe()->only([...])` اضافه کنید (در غیر این صورت به سرویس نمی‌رسد).
+4. **ثبت عمومی سایت** فقط موبایل + نام است (`submitPublicCallback`). فیلد ثابت جدید را روی فرم ثبت داخلی پنل بگذارید، نه پاپ‌آپ سایت.
+5. **اعتبارسنجی ثبت داخلی** در `CreateServiceRequest` / فرم Filament.
+6. اگر هنوز مسیر عمومی جدا لازم است، `StoreServiceRequestRequest` را گسترش دهید (الان فقط `full_name` و `submission_key` است).
 7. **سرویس** `RequestSubmissionService::persist`: داخل `new ServiceRequest([...])` اضافه کنید: `'postal_code' => $input['postal_code'] ?? null`.
 8. **ثبت داخلی (پنل)**: `ServiceRequests/Schemas/ServiceRequestForm.php` (فیلد فرم) و `Pages/CreateServiceRequest.php` (به آرایهٔ `submitInternal` اضافه کنید).
 9. **نمایش در پنل**: `Schemas/ServiceRequestInfolist.php` (مثلاً در بخش «خرید») و در صورت نیاز `Tables/ServiceRequestsTable.php`.
@@ -947,8 +952,8 @@ npm run build    # بعد از هر تغییر CSS/JS یا اضافه کردن �
 
 در پنل: **تنظیمات ← انواع درخواست** ← ایجاد/ویرایش نوع ← تب **فیلدهای اختصاصی**. برچسب، کلید (`field_key`)، نوع، گزینه‌ها (برای انتخابی)، قواعد اضافه (فقط `string`، `integer`، `numeric`، `boolean`، `date`، `email`، `min:n`، `max:n`)، الزامی/فعال و ترتیب را تعیین کنید.
 
-- فرم مشتری فیلدها را خودکار نمایش می‌دهد (برای هر نوع یک گروه `data-type-fields` که با JS نمایش/پنهان می‌شود).
-- فرم ثبت داخلی هم خودکار است (`ServiceRequestForm` ← `Section 'فیلدهای اختصاصی'`).
+- ثبت عمومی سایت نوع `callback` است و فیلد پویا نشان نمی‌دهد.
+- فرم ثبت داخلی فیلدها را خودکار نشان می‌دهد (`ServiceRequestForm` ← `Section 'فیلدهای اختصاصی'`).
 - بعد از اینکه مقداری برای فیلد ثبت شد، `field_key` و `field_type` قفل می‌شوند و فیلد قابل حذف نیست (فقط غیرفعال می‌شود)؛ فقط مدیر ارشد با `system.delete_any` می‌تواند آن را حذف کند و مقدارهای ثبت‌شده با `label_snapshot` باقی می‌مانند.
 
 ### ۲۳.۳ افزودن نوع جدید فیلد پویا (مثلاً `email` یا `file`)
@@ -956,10 +961,9 @@ npm run build    # بعد از هر تغییر CSS/JS یا اضافه کردن �
 1. `app/Enums/FieldType.php`: case و `label()`.
 2. `app/Services/DynamicFieldService.php`: در `rulesFor()` قاعدهٔ پایه، در `store()`/`textValue()` نحوهٔ ذخیره.
 3. `app/Models/RequestFieldValue.php`: `displayValue()`.
-4. `resources/views/public/requests/create.blade.php`: شاخهٔ `@elseif ($field->field_type->value === '...')` برای رندر input.
-5. `app/Filament/Resources/ServiceRequests/Schemas/ServiceRequestForm.php`: شاخهٔ `match ($field->field_type)`.
-6. اگر ستون جدید لازم است (مثلاً `value_json` که از قبل وجود دارد) از آن استفاده کنید.
-7. تست.
+4. `app/Filament/Resources/ServiceRequests/Schemas/ServiceRequestForm.php`: شاخهٔ `match ($field->field_type)`.
+5. اگر ستون جدید لازم است (مثلاً `value_json` که از قبل وجود دارد) از آن استفاده کنید.
+6. تست.
 
 ### ۲۳.۴ افزودن وضعیت جدید به گردش کار (مثلاً «در انتظار قطعه»)
 
@@ -1045,10 +1049,10 @@ npm run build    # بعد از هر تغییر CSS/JS یا اضافه کردن �
 حجم و تعداد از **تنظیمات** می‌آید (بدون کد). برای **نوع** فایل، هر چهار جا را با هم تغییر دهید:
 
 1. `app/Services/AttachmentService.php` ← آرایهٔ `$allowed` (پسوند ← MIME واقعی)
-2. `app/Http/Requests/StoreServiceRequestRequest.php` ← `attachments.*` (`mimes` و `extensions`)
+2. `app/Http/Requests/StoreServiceRequestRequest.php` دیگر فایل عمومی نمی‌گیرد؛ نوع فایل ثبت داخلی در فرم Filament و `TrackingController::upload` است
 3. `app/Http/Controllers/TrackingController.php::upload` ← `attachments.*` (همچنین سقف `max:5120` اینجا ثابت است)
 4. Filament: `ServiceRequestForm.php` و اکشن `upload` در `ViewServiceRequest.php` ← `acceptedFileTypes`
-5. Blade: `accept=".jpg,..."` در `public/requests/create.blade.php` و `public/track/case.blade.php`
+5. Blade: `accept=".jpg,..."` در `public/track/case.blade.php` و فرم ثبت داخلی Filament
 
 ### ۲۳.۱۴ تغییر گیرندگان اعلان داخلی
 
@@ -1188,7 +1192,7 @@ php artisan optimize:clear && php artisan config:cache && php artisan route:cach
 | `Middleware/ConfigureSessionForRequest.php` | Secure کوکی بر اساس scheme |
 | `Middleware/EnsureStaffIsActive.php` | خروج کارمند غیرفعال |
 | `Middleware/SecurityHeaders.php` | هدرهای امنیتی |
-| `Requests/StoreServiceRequestRequest.php` | اعتبارسنجی فرم ثبت مشتری |
+| `Requests/StoreServiceRequestRequest.php` | اعتبارسنجی نام پس از OTP |
 
 ### `app/Models`
 `ApprovalDecision`، `AuditLog`، `Customer`، `CustomerAccessSession`، `MessageTemplate`، `NotificationDelivery`، `OrganizationalUnit`، `OtpChallenge`، `RequestAssignment`، `RequestAttachment`، `RequestField`، `RequestFieldValue`، `RequestMessage`، `RequestStatusHistory`، `RequestType`، `RequestView`، `ServiceRequest`، `SlaPolicy`، `SmsLog`، `SystemSetting`، `User` (به بخش ۶ مراجعه کنید).
@@ -1222,7 +1226,9 @@ php artisan optimize:clear && php artisan config:cache && php artisan route:cach
 | `public/layout.blade.php` | قالب کلی پرتال |
 | `public/home.blade.php` | صفحهٔ اصلی (bare_main) |
 | `public/pages/about|contact|privacy.blade.php` | صفحات اطلاعاتی |
-| `public/requests/create.blade.php` | مراحل موبایل ← کد ← فرم |
+| `public/requests/create.blade.php` | ویزارد موبایل ← OTP ← نام |
+| `public/partials/ticket-wizard.blade.php` | مراحل ثبت عمومی |
+| `public/partials/ticket-modal.blade.php` | پاپ‌آپ ثبت در صفحهٔ اصلی |
 | `public/requests/success.blade.php` | نمایش کد رهگیری |
 | `public/track/form.blade.php` | مراحل کد رهگیری ← OTP؛ یا نمایش پرونده |
 | `public/track/case.blade.php` | جزئیات پرونده برای مشتری + ارسال مدرک |

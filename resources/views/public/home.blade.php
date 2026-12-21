@@ -16,7 +16,7 @@
             <nav class="nav">
                 <a href="#services">خدمات ما</a>
                 <a href="{{ route('track.show') }}">پیگیری درخواست</a>
-                <a href="#request">ثبت درخواست</a>
+                <a href="#request" data-open-ticket>ثبت درخواست</a>
                 <a href="#faq">سوالات متداول</a>
             </nav>
             <div class="top-actions">
@@ -25,7 +25,7 @@
                 @else
                     <a class="top-cta top-cta--secondary" href="{{ $staffLoginUrl }}">ورود نماینده</a>
                 @endif
-                <a class="top-cta" href="#request">ثبت درخواست <span>↙</span></a>
+                <a class="top-cta" href="#request" data-open-ticket>ثبت درخواست <span>↙</span></a>
             </div>
         </header>
 
@@ -35,7 +35,7 @@
                 <h1>تجربه‌ی خوب خرید،<br><span>اینجا تمام نمی‌شود.</span></h1>
                 <p class="intro">برای پیگیری سفارش، درخواست خدمات یا دریافت راهنمایی درباره محصولات، کنار شما هستیم. درخواستت رو ثبت کن؛ ادامه مسیر رو با هم پیش می‌بریم.</p>
                 <div class="hero-actions">
-                    <a class="btn" href="#request">ثبت درخواست خدمات <span>↙</span></a>
+                    <a class="btn" href="#request" data-open-ticket>ثبت درخواست خدمات <span>↙</span></a>
                     <a class="btn secondary" href="{{ route('track.show') }}">پیگیری درخواست</a>
                 </div>
                 <div class="trust">
@@ -84,7 +84,7 @@
                     <article class="service">
                         <div class="mini-icon">♧</div>
                         <h3>ثبت درخواست</h3>
-                        <p>نوع درخواست را در فرم پایین صفحه انتخاب کنید.</p>
+                        <p>شماره موبایل را تأیید کنید و نام خود را بنویسید؛ کارشناس تماس می‌گیرد.</p>
                     </article>
                     <article class="service">
                         <div class="mini-icon">✳</div>
@@ -110,7 +110,7 @@
                 <div class="step">
                     <div class="num">مرحله ۰۱</div>
                     <h3>ثبت درخواست</h3>
-                    <p>فرم کوتاه را با اطلاعات تماس و موضوع درخواست تکمیل کن.</p>
+                    <p>شماره موبایل را تأیید کنید و نام خود را بنویسید.</p>
                 </div>
                 <div class="step">
                     <div class="num">مرحله ۰۲</div>
@@ -136,7 +136,7 @@
             <aside class="request-aside">
                 <div class="eyebrow" style="background:#ffffff20;color:white">پشتیبانی {{ $company['company_name'] }}</div>
                 <h2>ما برای شنیدن حرفت اینجاییم.</h2>
-                <p>چند خط درباره درخواستت بنویس. اطلاعاتت کمک می‌کنه سریع‌تر موضوع رو بررسی کنیم.</p>
+                <p>شماره موبایل را وارد کنید، کد تأیید را بزنید و نام خود را بنویسید. کارشناس‌ها با شما تماس می‌گیرند.</p>
                 <div class="contact-line">
                     @if ($company['contact_phone'])
                         تماس: {{ $company['contact_phone'] }}<br>
@@ -147,56 +147,9 @@
             </aside>
             <div class="form-card">
                 <h3>ثبت درخواست خدمات</h3>
-                <p>نوع درخواست را از لیست فعال سامانه انتخاب کنید؛ پس از تأیید موبایل، همان فرم داینامیک (فیلدهای اختصاصی نوع درخواست) را تکمیل می‌کنید.</p>
-
-                @if (session('status'))
-                    <div class="cb-flash cb-flash-success" role="status">{{ session('status') }}</div>
-                @endif
-                @if (session('error'))
-                    <div class="cb-flash cb-flash-error" role="alert">{{ session('error') }}</div>
-                @endif
-                @if ($errors->any())
-                    <div class="cb-flash cb-flash-error" role="alert">
-                        @foreach ($errors->all() as $error)
-                            <div>{{ $error }}</div>
-                        @endforeach
-                    </div>
-                @endif
-
-                <form method="POST" action="{{ route('requests.otp.send') }}" id="serviceForm">
-                    @csrf
-                    <input type="hidden" name="source" value="home">
-                    <div class="fields">
-                        <label class="field">نام و نام خانوادگی
-                            <input name="full_name" placeholder="نام شما" value="{{ old('full_name', $prefill['full_name'] ?? '') }}" autocomplete="name">
-                        </label>
-                        <label class="field">شماره تماس *
-                            <input required name="mobile" type="tel" dir="ltr" inputmode="tel" placeholder="09121234567" value="{{ old('mobile') }}" autocomplete="tel">
-                        </label>
-                        <label class="field">نوع درخواست *
-                            <select name="request_type_id" id="home_request_type_id" required>
-                                <option value="">انتخاب نوع درخواست</option>
-                                @foreach ($types as $type)
-                                    <option value="{{ $type->id }}" @selected(old('request_type_id', $prefill['request_type_id'] ?? '') == $type->id)>{{ $type->name }}</option>
-                                @endforeach
-                            </select>
-                        </label>
-                        <label class="field">شماره فاکتور (اختیاری)
-                            <input name="invoice_number" placeholder="مثلاً CB-1024" value="{{ old('invoice_number', $prefill['invoice_number'] ?? '') }}">
-                        </label>
-                        @include('public.partials.request-type-fields-groups', [
-                            'types' => $types,
-                            'variant' => 'premium',
-                            'prefill' => $prefill,
-                        ])
-                        <label class="field full">شرح درخواست
-                            <textarea name="description" placeholder="لطفاً موضوع را با جزئیات کوتاه توضیح دهید...">{{ old('description', $prefill['description'] ?? '') }}</textarea>
-                        </label>
-                    </div>
-                    <button class="btn form-submit" type="submit">ادامه — دریافت کد تأیید <span>↙</span></button>
-                    <div class="notice">پس از تأیید موبایل، به <a href="{{ route('requests.create') }}">فرم ثبت درخواست</a> با همان نوع و فیلدهای داینامیک هدایت می‌شوید. پیگیری با <a href="{{ route('track.show') }}">کد رهگیری</a>.</div>
-                </form>
-                @include('public.partials.request-type-fields-sync', ['selectId' => 'home_request_type_id'])
+                <p>بدون فرم طولانی. موبایل را تأیید کنید، نام خود را بنویسید؛ کد رهگیری می‌گیرید و کارشناس تماس می‌گیرد.</p>
+                <button class="btn form-submit" type="button" data-open-ticket>ثبت درخواست <span>↙</span></button>
+                <div class="notice">پیگیری بعدی با <a href="{{ route('track.show') }}">کد رهگیری</a> انجام می‌شود.</div>
             </div>
         </section>
 
@@ -206,7 +159,7 @@
                 <h2>سوالات پرتکرار</h2>
                 <details>
                     <summary>چطور درخواست خدمات ثبت کنم؟</summary>
-                    <p>فرم ثبت درخواست را تکمیل کن و موضوع و شرح مشکل را بنویس. برای پیگیری سفارش، شماره سفارش هم کمک‌کننده است.</p>
+                    <p>روی ثبت درخواست بزنید، موبایل را با کد پیامکی تأیید کنید و نام خود را وارد کنید.</p>
                 </details>
                 <details>
                     <summary>برای پیگیری سفارش چه اطلاعاتی لازم است؟</summary>
@@ -214,7 +167,7 @@
                 </details>
                 <details>
                     <summary>بعد از ثبت درخواست چه اتفاقی می‌افتد؟</summary>
-                    <p>پس از تأیید موبایل، درخواست در سامانه ثبت می‌شود و تیم مربوطه طبق فرآیند مجموعه آن را بررسی و پیگیری می‌کند.</p>
+                    <p>کد رهگیری برای شما پیامک می‌شود و کارشناس‌های ما با همان شماره تماس می‌گیرند.</p>
                 </details>
             </div>
         </section>
@@ -233,5 +186,6 @@
         </footer>
     </div>
 </main>
-<a class="floating-help" href="#request">✳ ثبت درخواست</a>
+<a class="floating-help" href="#request" data-open-ticket>✳ ثبت درخواست</a>
+@include('public.partials.ticket-modal')
 @endsection

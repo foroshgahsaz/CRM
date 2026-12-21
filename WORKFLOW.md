@@ -24,6 +24,7 @@
 ## انتقال‌های اصلی
 
 - ثبت مشتری یا داخلی: `pending_assignment`
+- پذیرش کارشناس از صف تخصیص‌نشده: `assigned`
 - تخصیص به کاربر: `assigned`
 - تخصیص به واحد: `awaiting_unit_claim`
 - پذیرش عضو واحد: `assigned` و سپس با اولین مشاهده مسئول `in_progress`
@@ -48,6 +49,7 @@
 | موبایل و داده حساس | `requests.view_sensitive` |
 | ثبت داخلی | `requests.create_internal` |
 | تخصیص یا پذیرش واحد | `requests.assign` |
+| پذیرش درخواست تخصیص‌نشده | `requests.take_unassigned` |
 | ارجاع مجدد | `requests.reassign` |
 | توضیح کارشناسی | `requests.reply` |
 | یادداشت داخلی | `requests.add_internal_note` |

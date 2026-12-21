@@ -74,6 +74,15 @@ class ViewServiceRequest extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('takeUnassigned')
+                ->label('پذیرش درخواست')
+                ->visible(fn (): bool => $this->allowed('takeUnassigned'))
+                ->requiresConfirmation()
+                ->modalDescription('با پذیرش، شما مسئول فعال این پرونده می‌شوید و می‌توانید با مشتری تماس بگیرید.')
+                ->action(fn () => $this->run(
+                    fn () => app(AssignmentService::class)->takeUnassigned($this->getRecord(), auth()->user()),
+                    'پرونده پذیرفته شد.',
+                )),
             Action::make('claim')
                 ->label('پذیرش در واحد')
                 ->visible(fn (): bool => $this->allowed('claim'))

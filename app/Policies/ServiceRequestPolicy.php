@@ -36,6 +36,10 @@ class ServiceRequestPolicy
             return true;
         }
 
+        if ($user->can('requests.take_unassigned') && $request->isUnassignedPending()) {
+            return true;
+        }
+
         return $user->can('requests.assign')
             && $user->organizational_unit_id !== null
             && $request->current_unit_id === $user->organizational_unit_id
@@ -49,7 +53,11 @@ class ServiceRequestPolicy
 
     public function viewAdminNotes(User $user, ServiceRequest $request): bool
     {
-        return $this->view($user, $request) && ($user->can('requests.view_sensitive') || $user->can('requests.add_admin_note'));
+        if (! $this->view($user, $request)) {
+            return false;
+        }
+
+        return $user->can('requests.add_admin_note') || $user->can('requests.view_all');
     }
 
     public function create(User $user): bool
@@ -103,6 +111,19 @@ class ServiceRequestPolicy
 
         if (! in_array($request->status, [RequestStatus::Assigned, RequestStatus::InProgress, RequestStatus::WaitingCustomer], true)) {
             return Response::deny('این درخواست در وضعیت فعلی قابل ارجاع نیست.');
+        }
+
+        return Response::allow();
+    }
+
+    public function takeUnassigned(User $user, ServiceRequest $request): Response
+    {
+        if (! $user->can('requests.take_unassigned')) {
+            return Response::deny('دسترسی لازم برای این عملیات وجود ندارد.');
+        }
+
+        if (! $request->isUnassignedPending()) {
+            return Response::deny('این درخواست در وضعیت فعلی قابل پذیرش نیست.');
         }
 
         return Response::allow();

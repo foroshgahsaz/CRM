@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\RequestType;
+use App\Models\ServiceRequest;
 use App\Services\CustomerAccessService;
 use App\Services\RequestSubmissionService;
 use App\Sms\LogSmsGateway;
@@ -41,8 +42,10 @@ class PublicOtpFlowTest extends CrmTestCase
 
         $this->get(route('requests.create'))
             ->assertOk()
-            ->assertSee('نام و نام خانوادگی خریدار')
-            ->assertSee('09121112244');
+            ->assertSee('نام و نام خانوادگی')
+            ->assertSee('09121112244')
+            ->assertDontSee('name="request_type_id"', false)
+            ->assertDontSee('ثبت نهایی درخواست');
     }
 
     public function test_edit_mobile_returns_to_phone_step(): void
@@ -104,7 +107,7 @@ class PublicOtpFlowTest extends CrmTestCase
     public function test_open_request_shows_modal_after_otp_and_blocks_new_form(): void
     {
         $type = RequestType::query()->where('slug', 'breakage')->firstOrFail();
-        $existing = app(\App\Services\RequestSubmissionService::class)->submitPublic([
+        $existing = app(RequestSubmissionService::class)->submitPublic([
             'full_name' => 'مشتری باز',
             'request_type_id' => $type->id,
             'purchase_date' => now()->subDay()->toDateString(),
@@ -121,7 +124,8 @@ class PublicOtpFlowTest extends CrmTestCase
             ->assertOk()
             ->assertSee('درخواست باز دارید')
             ->assertSee($existing->tracking_code)
-            ->assertDontSee('ثبت نهایی درخواست');
+            ->assertSee('درخواست باز دارید')
+            ->assertDontSee('name="full_name"', false);
     }
 
     public function test_otp_step_primary_button_is_send_code(): void
@@ -134,30 +138,55 @@ class PublicOtpFlowTest extends CrmTestCase
             ->assertDontSee('دریافت رمز یک‌بارمصرف');
     }
 
-    public function test_home_landing_stores_prefill_and_redirects_to_submission_form(): void
+    public function test_home_popup_keeps_otp_flow_on_the_landing_page(): void
     {
-        $type = RequestType::query()->where('is_active', true)->firstOrFail();
-
         $this->post(route('requests.otp.send'), [
             'source' => 'home',
             'mobile' => '09123334455',
-            'request_type_id' => $type->id,
-            'full_name' => 'کاربر تست',
-            'description' => 'شرح کوتاه از صفحه اصلی',
-            'invoice_number' => 'INV-99',
-        ])->assertRedirect(route('requests.create'))
-            ->assertSessionHas('submission.prefill');
+        ])->assertRedirect(route('home'));
 
-        $this->post(route('requests.otp.verify'), ['code' => $this->latestOtp()])
-            ->assertRedirect(route('requests.create'));
-
-        $this->get(route('requests.create'))
+        $this->get(route('home'))
             ->assertOk()
-            ->assertSee('name="request_type_id"', false)
-            ->assertSee('>'.e($type->name).'</option>', false)
-            ->assertSee('کاربر تست')
-            ->assertSee('INV-99')
-            ->assertSee('شرح کوتاه از صفحه اصلی');
+            ->assertSee('ویرایش شماره')
+            ->assertSee('name="code"', false)
+            ->assertSee('data-ticket-modal', false);
+
+        $this->post(route('requests.otp.verify'), [
+            'source' => 'home',
+            'code' => $this->latestOtp(),
+        ])->assertRedirect(route('home'));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('نام و نام خانوادگی')
+            ->assertDontSee('name="request_type_id"', false);
+    }
+
+    public function test_home_name_step_creates_callback_request_and_shows_tracking_code(): void
+    {
+        $this->post(route('requests.otp.send'), [
+            'source' => 'home',
+            'mobile' => '09123335566',
+        ]);
+        $this->post(route('requests.otp.verify'), [
+            'source' => 'home',
+            'code' => $this->latestOtp(),
+        ]);
+
+        $this->post(route('requests.store'), [
+            'source' => 'home',
+            'full_name' => 'فرزاد صدقی انتخاب ارومیه',
+            'submission_key' => session('submission.key'),
+        ])->assertRedirect(route('home'));
+
+        $request = ServiceRequest::query()->firstOrFail();
+        $this->assertSame('callback', $request->requestType->slug);
+        $this->assertSame('فرزاد صدقی انتخاب ارومیه', $request->customer->full_name);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee($request->tracking_code)
+            ->assertSee('کارشناس‌های ما به‌زودی با شما تماس می‌گیرند');
     }
 
     public function test_home_page_shows_track_and_submit_nav_links(): void
@@ -167,7 +196,8 @@ class PublicOtpFlowTest extends CrmTestCase
             ->assertSee('پیگیری درخواست')
             ->assertSee('href="'.route('track.show').'"', false)
             ->assertSee('ثبت درخواست')
-            ->assertSee('name="request_type_id"', false);
+            ->assertSee('data-open-ticket', false)
+            ->assertDontSee('name="request_type_id"', false);
     }
 
     private function latestOtp(): string

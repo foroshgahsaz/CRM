@@ -33,7 +33,8 @@ class DispatchRequestNotifications
         $request = $this->request($event->serviceRequestId);
 
         $this->notifications->notify(
-            $this->notifications->usersWith('requests.assign'),
+            $this->notifications->usersWith('requests.assign')
+                ->concat($this->notifications->usersWith('requests.take_unassigned')),
             'request.submitted',
             'درخواست جدید ثبت شد',
             'درخواست '.$request->tracking_code.' منتظر تخصیص است.',
