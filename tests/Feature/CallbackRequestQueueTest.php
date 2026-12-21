@@ -56,9 +56,12 @@ class CallbackRequestQueueTest extends CrmTestCase
             ->assertSee('پذیرش درخواست');
         Livewire::test(ListServiceRequests::class)
             ->assertOk()
+            ->assertActionVisible('create')
             ->assertSee('پذیرش درخواست')
             ->assertSee('در انتظار تخصیص')
             ->assertActionVisible(TestAction::make('takeUnassigned')->table($request));
+
+        $this->assertTrue($expert->can('requests.create_internal'));
 
         $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $expert->id,

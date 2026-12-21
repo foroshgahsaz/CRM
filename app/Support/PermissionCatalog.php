@@ -104,6 +104,7 @@ class PermissionCatalog
             'expert' => [
                 'requests.view_related',
                 'requests.view_sensitive',
+                'requests.create_internal',
                 'requests.take_unassigned',
                 'requests.reply',
                 'requests.add_internal_note',
