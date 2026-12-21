@@ -28,6 +28,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
@@ -76,8 +77,12 @@ class ViewServiceRequest extends ViewRecord
         return [
             Action::make('takeUnassigned')
                 ->label('پذیرش درخواست')
+                ->button()
+                ->color('success')
+                ->icon(Heroicon::OutlinedHandRaised)
                 ->visible(fn (): bool => $this->allowed('takeUnassigned'))
                 ->requiresConfirmation()
+                ->modalHeading('پذیرش درخواست')
                 ->modalDescription('با پذیرش، شما مسئول فعال این پرونده می‌شوید و می‌توانید با مشتری تماس بگیرید.')
                 ->action(fn () => $this->run(
                     fn () => app(AssignmentService::class)->takeUnassigned($this->getRecord(), auth()->user()),
@@ -335,7 +340,7 @@ class ViewServiceRequest extends ViewRecord
     {
         $user = auth()->user();
 
-        return $user !== null && $user->can($ability, $this->getRecord());
+        return $user !== null && Gate::forUser($user)->allows($ability, $this->getRecord());
     }
 
     private function nullableId(mixed $value): ?int

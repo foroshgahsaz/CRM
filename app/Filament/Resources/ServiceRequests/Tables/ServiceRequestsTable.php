@@ -4,19 +4,26 @@ namespace App\Filament\Resources\ServiceRequests\Tables;
 
 use App\Enums\RequestPriority;
 use App\Enums\RequestStatus;
+use App\Exceptions\WorkflowException;
 use App\Filament\Actions\DeleteRecordAction;
 use App\Filament\Support\RequestTimeline;
 use App\Models\OrganizationalUnit;
 use App\Models\ServiceRequest;
 use App\Models\User;
+use App\Services\AssignmentService;
 use App\Support\JalaliDate;
 use App\Support\StaffDisplayName;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 
 class ServiceRequestsTable
 {
@@ -58,6 +65,22 @@ class ServiceRequestsTable
                 ),
             ])
             ->recordActions([
+                Action::make('takeUnassigned')
+                    ->label('پذیرش درخواست')
+                    ->icon(Heroicon::OutlinedHandRaised)
+                    ->color('success')
+                    ->visible(fn (ServiceRequest $record): bool => Gate::allows('takeUnassigned', $record))
+                    ->requiresConfirmation()
+                    ->modalHeading('پذیرش درخواست')
+                    ->modalDescription('با پذیرش، شما مسئول فعال این پرونده می‌شوید و می‌توانید با مشتری تماس بگیرید.')
+                    ->action(function (ServiceRequest $record): void {
+                        try {
+                            app(AssignmentService::class)->takeUnassigned($record, auth()->user());
+                            Notification::make()->title('پرونده پذیرفته شد.')->success()->send();
+                        } catch (AuthorizationException|WorkflowException $exception) {
+                            Notification::make()->title($exception->getMessage() !== '' ? $exception->getMessage() : 'دسترسی لازم برای این عملیات وجود ندارد.')->danger()->send();
+                        }
+                    }),
                 ViewAction::make(),
                 DeleteRecordAction::make(),
             ])

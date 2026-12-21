@@ -217,7 +217,32 @@ class PublicOtpFlowTest extends CrmTestCase
             ->assertOk()
             ->assertSee($request->tracking_code)
             ->assertSee('کارشناس‌های ما به‌زودی با شما تماس می‌گیرند')
+            ->assertSee('data-open="1"', false)
             ->assertDontSee('ثبت درخواست دیگر');
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee($request->tracking_code)
+            ->assertDontSee('data-open="1"', false);
+    }
+
+    public function test_dismissing_the_success_popup_clears_the_session(): void
+    {
+        $this->withSession([
+            'submission.result' => [
+                'tracking_code' => 'RQ-STUCKCODE1',
+                'sms' => false,
+            ],
+        ]);
+
+        $this->postJson(route('requests.ticket.dismiss'))
+            ->assertOk()
+            ->assertJson(['ok' => true]);
+
+        $this->assertNull(session('submission.result'));
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('RQ-STUCKCODE1');
     }
 
     public function test_home_page_shows_track_and_submit_nav_links(): void
