@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Enums\OtpPurpose;
 use App\Enums\SmsStatus;
 use App\Exceptions\RetryableSmsException;
 use App\Filament\Resources\ServiceRequests\Pages\ViewServiceRequest;
+use App\Filament\Resources\SmsLogs\Pages\ListSmsLogs;
 use App\Models\RequestType;
 use App\Models\SmsLog;
+use App\Services\OtpService;
 use App\Services\OtpSmsDelivery;
 use App\Services\ReportService;
 use App\Services\RequestSubmissionService;
@@ -42,6 +45,55 @@ class SmsReportAndPanelTest extends CrmTestCase
         $otpSms->send('09124000000', '123456', 'otp-once');
 
         $this->assertSame(1, SmsLog::query()->where('idempotency_key', 'otp-once')->count());
+    }
+
+    public function test_sms_logs_page_shows_otp_and_tracking_code_messages(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $admin = $this->staff('super_admin');
+
+        app(OtpSmsDelivery::class)->send('09124000010', '654321', 'otp-list-visible');
+
+        $request = app(RequestSubmissionService::class)->submitPublicCallback(
+            'مشتری گزارش پیامک',
+            '09124000011',
+            'sms-log-page',
+        );
+
+        app(OtpService::class)->issue(
+            $request->customer->mobile,
+            OtpPurpose::Track,
+            $request->tracking_code,
+            '127.0.0.1',
+        );
+
+        $otpLog = SmsLog::query()->where('idempotency_key', 'otp-list-visible')->firstOrFail();
+        $trackingLog = SmsLog::query()
+            ->where('event_key', 'request_submitted')
+            ->where('service_request_id', $request->id)
+            ->firstOrFail();
+        $trackOtpLog = SmsLog::query()
+            ->where('event_key', 'otp')
+            ->where('service_request_id', $request->id)
+            ->firstOrFail();
+
+        $this->actingAs($admin);
+        Livewire::test(ListSmsLogs::class)
+            ->assertOk()
+            ->assertCanSeeTableRecords([$otpLog, $trackingLog, $trackOtpLog])
+            ->assertSee('رمز یک‌بارمصرف')
+            ->assertSee($request->tracking_code)
+            ->assertDontSee('654321');
+
+        Livewire::test(ListSmsLogs::class)
+            ->set('activeTab', 'otp')
+            ->assertCanSeeTableRecords([$otpLog, $trackOtpLog])
+            ->assertCanNotSeeTableRecords([$trackingLog]);
+
+        Livewire::test(ListSmsLogs::class)
+            ->set('activeTab', 'tracking')
+            ->assertCanSeeTableRecords([$trackingLog])
+            ->assertCanNotSeeTableRecords([$otpLog, $trackOtpLog]);
     }
 
     public function test_retryable_sms_failure_is_reported_without_sending_forever(): void

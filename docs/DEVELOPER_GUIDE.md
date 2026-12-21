@@ -2,7 +2,7 @@
 
 > مخاطب: توسعه‌دهندهٔ لاراول در سطح متوسط که می‌خواهد بدون دانش قبلی از این پروژه، هر بخش را تغییر دهد یا توسعه بدهد.
 >
-> این سند با نسخهٔ **1.2.58** (فایل `VERSION`) هماهنگ است. اگر کد را تغییر دادید و رفتار یا مسیر فایلی عوض شد، همین سند را هم به‌روز کنید.
+> این سند با نسخهٔ **1.2.59** (فایل `VERSION`) هماهنگ است. اگر کد را تغییر دادید و رفتار یا مسیر فایلی عوض شد، همین سند را هم به‌روز کنید.
 
 ---
 
@@ -588,7 +588,7 @@ CRM_OTP_DEBUG=false           # در تولید حتماً false
 | انواع درخواست | `RequestTypes/RequestTypeResource` | تنظیمات | `request_types.manage` / `form_fields.manage` | `Schemas/RequestTypeForm`، `RelationManagers/FieldsRelationManager` (★ فیلدهای پویا) |
 | مهلت رسیدگی | `SlaPolicies/SlaPolicyResource` | تنظیمات | `sla.manage` | `Schemas/SlaPolicyForm` |
 | قالب پیامک | `MessageTemplates/MessageTemplateResource` | تنظیمات | `sms_settings.manage` (فقط ویرایش، ساخت غیرفعال) | `Schemas/MessageTemplateForm` |
-| گزارش پیامک | `SmsLogs/SmsLogResource` | نظارت | `sms_settings.manage` (فقط خواندنی) | `Tables/SmsLogsTable` |
+| گزارش پیامک | `SmsLogs/SmsLogResource` | نظارت | `sms_settings.manage` (فقط خواندنی) | `Tables/SmsLogsTable` — OTP و `request_submitted` (کد رهگیری) با برچسب فارسی و تب جدا؛ رمز OTP نمایش داده نمی‌شود |
 | حسابرسی | `AuditLogs/AuditLogResource` | نظارت | `audit_logs.view` (فقط خواندنی) | `Tables/AuditLogsTable` |
 
 ساختار هر Resource طبق قرارداد Filament 5 است: فایل `XResource.php`، پوشهٔ `Pages/`، `Schemas/XForm.php`، `Tables/XTable.php`. فرم و جدول در کلاس‌های جدا با متد استاتیک `configure()` هستند.
