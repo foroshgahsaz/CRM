@@ -36,7 +36,15 @@ class SmsService
             return;
         }
 
-        SendSmsJob::dispatch($mobile, $eventKey, $variables, $serviceRequestId, $idempotencyKey)->afterCommit();
+        $job = new SendSmsJob($mobile, $eventKey, $variables, $serviceRequestId, $idempotencyKey);
+
+        if ($eventKey === 'request_submitted') {
+            SendSmsJob::dispatchSync($job);
+
+            return;
+        }
+
+        dispatch($job)->afterCommit();
     }
 
     /**

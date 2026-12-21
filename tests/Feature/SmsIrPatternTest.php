@@ -71,6 +71,39 @@ class SmsIrPatternTest extends CrmTestCase
         $this->assertSame('CODE', $map['otp_code']);
     }
 
+    public function test_default_map_for_request_submitted_matches_code_only_sms_ir_template(): void
+    {
+        config(['sms.gateway' => 'sms_ir', 'sms.smsir.api_key' => 'test-key']);
+
+        MessageTemplate::query()->where('event_key', 'request_submitted')->update([
+            'sms_ir_template_id' => 708131,
+            'sms_ir_parameter_map' => null,
+        ]);
+
+        Http::fake([
+            'https://api.sms.ir/v1/send/verify' => Http::response(['status' => 1, 'data' => ['messageId' => 11]], 200),
+        ]);
+
+        app(SettingsService::class)->set('sms_enabled', true, 'sms', false);
+
+        app(SmsService::class)->deliver('09121234567', 'request_submitted', [
+            'company_name' => 'هومن سرویس',
+            'tracking_code' => 'RQ-AB12CD34EF',
+        ], null, 'code-only-map-'.uniqid());
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://api.sms.ir/v1/send/verify'
+            && $request['templateId'] === 708131
+            && count($request['parameters']) === 1
+            && collect($request['parameters'])->contains(fn ($p) => $p['name'] === 'CODE' && $p['value'] === 'RQ-AB12CD34EF'));
+    }
+
+    public function test_hash_wrapped_code_parameter_name_is_normalized(): void
+    {
+        $map = SmsIrPattern::sanitizeStoredMap(['tracking_code' => '#CODE#'], ['tracking_code', 'company_name']);
+
+        $this->assertSame(['tracking_code' => 'CODE'], $map);
+    }
+
     public function test_sms_ir_requires_template_id(): void
     {
         config(['sms.gateway' => 'sms_ir', 'sms.smsir.api_key' => 'test-key']);

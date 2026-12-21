@@ -107,6 +107,10 @@ class SmsIrPattern
             return $matches[1];
         }
 
+        if (preg_match('/^#([a-z0-9_]+)#$/i', $value, $matches) === 1) {
+            return $matches[1];
+        }
+
         return $value;
     }
 
@@ -118,18 +122,30 @@ class SmsIrPattern
     {
         $defaults = match ($eventKey) {
             'otp' => ['otp_code' => 'CODE'],
-            'request_submitted' => ['company_name' => 'COMPANY', 'tracking_code' => 'CODE'],
+            'request_submitted' => ['tracking_code' => 'CODE'],
             'customer_info_requested' => ['company_name' => 'COMPANY', 'tracking_code' => 'CODE'],
             'request_closed' => ['company_name' => 'COMPANY', 'tracking_code' => 'CODE', 'public_status' => 'STATUS'],
             default => [],
         };
 
+        if ($defaults === []) {
+            $map = [];
+
+            foreach ($allowedVariables as $variable) {
+                $map[$variable] = strtoupper($variable);
+            }
+
+            return $map;
+        }
+
         $map = [];
 
         foreach ($allowedVariables as $variable) {
-            $map[$variable] = $defaults[$variable] ?? strtoupper($variable);
+            if (array_key_exists($variable, $defaults)) {
+                $map[$variable] = $defaults[$variable];
+            }
         }
 
-        return $map;
+        return $map !== [] ? $map : $defaults;
     }
 }

@@ -2,7 +2,7 @@
 
 > مخاطب: توسعه‌دهندهٔ لاراول در سطح متوسط که می‌خواهد بدون دانش قبلی از این پروژه، هر بخش را تغییر دهد یا توسعه بدهد.
 >
-> این سند با نسخهٔ **1.2.61** (فایل `VERSION`) هماهنگ است. اگر کد را تغییر دادید و رفتار یا مسیر فایلی عوض شد، همین سند را هم به‌روز کنید.
+> این سند با نسخهٔ **1.2.62** (فایل `VERSION`) هماهنگ است. اگر کد را تغییر دادید و رفتار یا مسیر فایلی عوض شد، همین سند را هم به‌روز کنید.
 
 ---
 
@@ -530,9 +530,9 @@ sequenceDiagram
 | --- | --- | --- |
 | سرویس | `OtpService` ← `OtpSmsDelivery` | `SmsService` |
 | ارسال‌کننده | `OtpSmsSenderFactory` ← `SmsIrOtpSender` یا `LogOtpSender` | `SmsGateway` (`SmsIrGateway`، `HttpSmsGateway` یا `LogSmsGateway`) |
-| API در SMS.ir | `POST /v1/send/verify` (الگوی تأییدشده) | `POST /v1/send/bulk` (متن آزاد با خط اختصاصی) |
-| متن پیام | الگوی پنل SMS.ir (`SMSIR_OTP_TEMPLATE_ID`، پارامتر `CODE`) | جدول `message_templates` (قابل ویرایش در پنل) |
-| همزمان/صف | همزمان (خطا همان لحظه به کاربر نشان داده می‌شود) | صف (`SendSmsJob`، ۳ تلاش با backoff 30/120/300 ثانیه) |
+| API در SMS.ir | `POST /v1/send/verify` (الگوی ارسال سریع) | با `sms_ir` و آی‌دی الگو: همان `send/verify`؛ وگرنه `send/bulk` |
+| متن پیام | الگوی پنل SMS.ir (`SMSIR_OTP_TEMPLATE_ID`، پارامتر `CODE`) | الگوی Verify در پنل (مثلاً شناسه 708131، فقط `#CODE#` → نگاشت `tracking_code`→`CODE`) |
+| همزمان/صف | همزمان | `request_submitted` همزمان؛ سایر رویدادها صف (`SendSmsJob`) |
 | وابسته به سوییچ «پیامک فعال» در تنظیمات؟ | **خیر**، همیشه ارسال می‌شود | بله (`sms_enabled`)؛ اگر خاموش باشد با وضعیت `skipped` لاگ می‌شود |
 | گزارش | `sms_logs` با `event_key = otp` | `sms_logs` با `event_key` رویداد |
 
@@ -868,7 +868,7 @@ npm run build    # بعد از هر تغییر CSS/JS یا اضافه کردن �
 | `crm:prune-expired-challenges` | `PruneExpiredChallengesCommand` | حذف OTPهای قدیمی‌تر از ۷ روز و نشست‌های مشتری منقضی |
 
 - **زمان‌بند** (`routes/console.php`): `crm:prune-expired-challenges` روزانه اجرا می‌شود. روی سرور: cron هر دقیقه `php artisan schedule:run`.
-- **صف**: `QUEUE_CONNECTION=database`. فقط `SendSmsJob` در صف است. اگر worker اجرا نشود، پیامک‌های اطلاع‌رسانی ارسال نمی‌شوند (OTP مشکلی ندارد).
+- **صف**: `QUEUE_CONNECTION=database`. پیامک کد رهگیری (`request_submitted`) بدون worker هم ارسال می‌شود. سایر رویدادهای اطلاع‌رسانی به `queue:work` نیاز دارند (OTP مشکلی ندارد).
 
 ---
 
