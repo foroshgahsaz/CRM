@@ -19,7 +19,7 @@ class MessageTemplateSeeder extends Seeder
             [
                 'event_key' => 'request_submitted',
                 'title' => 'ثبت درخواست',
-                'body' => '{company_name}: درخواست شما ثبت شد. کد رهگیری: {tracking_code}',
+                'body' => '{company_name}: درخواست شما ثبت شد. کد رهگیری: {tracking_code}. کارشناسان ما به‌زودی با شما تماس می‌گیرند.',
                 'allowed_variables' => ['company_name', 'tracking_code'],
             ],
             [

@@ -7,9 +7,9 @@ use App\Exceptions\RetryableSmsException;
 use App\Filament\Resources\ServiceRequests\Pages\ViewServiceRequest;
 use App\Models\RequestType;
 use App\Models\SmsLog;
+use App\Services\OtpSmsDelivery;
 use App\Services\ReportService;
 use App\Services\RequestSubmissionService;
-use App\Services\OtpSmsDelivery;
 use App\Services\SettingsService;
 use App\Services\SmsService;
 use App\Sms\SmsGateway;
@@ -112,7 +112,11 @@ class SmsReportAndPanelTest extends CrmTestCase
 
         $this->actingAs($expert);
         Livewire::test(ViewServiceRequest::class, ['record' => $request->id])
-            ->assertNotFound();
+            ->assertOk()
+            ->assertActionVisible('takeUnassigned')
+            ->assertActionHidden('assign')
+            ->assertActionHidden('approve')
+            ->assertActionHidden('complete');
 
         $this->actingAs($admin)->get('/admin')->assertOk();
         $this->actingAs($this->staff('auditor'))->get('/admin/reports')->assertOk();

@@ -502,3 +502,83 @@ jdp-container .jdp-day.selected {
 .crm-modal-backdrop {
     backdrop-filter: blur(6px);
 }
+
+.ticket-wizard {
+    margin-top: 1.5rem;
+}
+
+.ticket-wizard .ticket-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.ticket-wizard .ticket-steps li {
+    border-radius: 9999px;
+    padding: 0.4rem 0.9rem;
+    background: rgb(241 245 249);
+    color: #64748b;
+}
+
+.ticket-wizard .ticket-steps li.is-current,
+.ticket-wizard .ticket-steps li.is-done {
+    background: #e2ede6;
+    color: #1e4d3e;
+    box-shadow: inset 0 0 0 1px #c5d9ce;
+}
+
+.ticket-wizard .ticket-form {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.ticket-wizard .ticket-copy {
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: #475569;
+    margin: 0 0 0.75rem;
+}
+
+.ticket-wizard .ticket-mobile-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    background: rgb(248 250 252);
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    margin-bottom: 0.75rem;
+}
+
+.ticket-wizard .ticket-link {
+    border: 0;
+    background: none;
+    color: #1e4d3e;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ticket-wizard .ticket-kicker {
+    color: #1e4d3e;
+    font-size: 0.875rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem;
+}
+
+.ticket-wizard .ticket-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    color: #1e4d3e;
+}
+
+.ticket-wizard .ticket-code {
+    margin: 1rem 0;
+}

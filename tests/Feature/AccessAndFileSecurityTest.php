@@ -8,6 +8,7 @@ use App\Models\CustomerAccessSession;
 use App\Models\RequestAttachment;
 use App\Models\RequestType;
 use App\Models\ServiceRequest;
+use App\Services\AssignmentService;
 use App\Services\AttachmentService;
 use App\Services\CustomerAccessService;
 use App\Services\RequestMessageService;
@@ -35,8 +36,19 @@ class AccessAndFileSecurityTest extends CrmTestCase
 
     public function test_unrelated_expert_cannot_download_a_file_or_approve(): void
     {
+        $owner = $this->staff('expert');
         $expert = $this->staff('expert');
         $attachment = $this->attachment();
+        $admin = $this->staff('system_administrator');
+
+        app(AssignmentService::class)->assignInitial(
+            $attachment->serviceRequest,
+            $admin,
+            $owner->id,
+            null,
+            null,
+            'تخصیص آزمون امنیت فایل',
+        );
 
         $this->actingAs($expert)->get(route('staff.attachments.show', $attachment))->assertForbidden();
         $this->actingAs($expert)->get('/admin/service-requests/'.$attachment->service_request_id)->assertNotFound();

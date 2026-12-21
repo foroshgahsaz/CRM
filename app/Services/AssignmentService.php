@@ -59,6 +59,21 @@ class AssignmentService
         return $this->transfer($request, $actor, $toUserId, $toUnitId, $type, $reason, $instructions);
     }
 
+    public function takeUnassigned(ServiceRequest $request, User $actor): RequestAssignment
+    {
+        Gate::forUser($actor)->authorize('takeUnassigned', $request);
+
+        return $this->transfer(
+            $request,
+            $actor,
+            $actor->id,
+            $actor->organizational_unit_id,
+            AssignmentType::Initial,
+            'پذیرش درخواست ثبت‌شده از سایت',
+            null,
+        );
+    }
+
     public function claim(ServiceRequest $request, User $actor): RequestAssignment
     {
         Gate::forUser($actor)->authorize('claim', $request);

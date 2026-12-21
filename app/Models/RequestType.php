@@ -15,6 +15,21 @@ class RequestType extends Model
     /** @use HasFactory<RequestTypeFactory> */
     use HasFactory;
 
+    public const CALLBACK_SLUG = 'callback';
+
+    public static function ensureCallback(): self
+    {
+        return self::query()->firstOrCreate(
+            ['slug' => self::CALLBACK_SLUG],
+            [
+                'name' => 'درخواست تماس کارشناس',
+                'description' => 'ثبت از سایت با موبایل و نام؛ کارشناس تماس می‌گیرد.',
+                'is_active' => true,
+                'sort_order' => 0,
+            ],
+        );
+    }
+
     public function fields(): HasMany
     {
         return $this->hasMany(RequestField::class)->orderBy('sort_order')->orderBy('id');

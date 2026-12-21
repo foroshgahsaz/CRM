@@ -15,6 +15,7 @@ class PermissionCatalog
             'requests.view_sensitive' => 'مشاهده اطلاعات حساس پرونده',
             'requests.create_internal' => 'ثبت درخواست داخلی',
             'requests.assign' => 'تخصیص اولیه درخواست',
+            'requests.take_unassigned' => 'پذیرش درخواست تخصیص‌نشده',
             'requests.reassign' => 'ارجاع مجدد درخواست',
             'requests.reply' => 'ثبت توضیح کارشناسی',
             'requests.add_internal_note' => 'ثبت یادداشت داخلی',
@@ -102,6 +103,8 @@ class PermissionCatalog
             ],
             'expert' => [
                 'requests.view_related',
+                'requests.view_sensitive',
+                'requests.take_unassigned',
                 'requests.reply',
                 'requests.add_internal_note',
                 'requests.request_customer_info',
