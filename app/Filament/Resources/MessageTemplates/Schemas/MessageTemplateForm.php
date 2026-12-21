@@ -88,7 +88,7 @@ class MessageTemplateForm
                 ->label('نگاشت پارامتر الگو')
                 ->keyLabel('متغیر در سامانه')
                 ->valueLabel('نام پارامتر در sms.ir')
-                ->helperText('کلید را بدون آکولاد بنویسید: tracking_code → CODE یا tracking_code → tracking_code. اگر خالی بماند از پیش‌فرض همین رویداد استفاده می‌شود.')
+                ->helperText('مثل پنل sms.ir: tracking_code → CODE (همان #CODE# در متن الگو). اگر الگو فقط یک پارامتر دارد، فقط همان را نگه دارید. خالی = پیش‌فرض رویداد.')
                 ->default(fn (?MessageTemplate $record): array => $record
                     ? SmsIrPattern::parameterMap($record)
                     : [])
