@@ -9,6 +9,5 @@
         @if ($sms)
             <p class="mt-2 text-sm text-slate-600">پیامک کد رهگیری به شماره شما ارسال می‌شود.</p>
         @endif
-        <a href="{{ route('track.show') }}" class="crm-btn-solid mt-6 inline-flex">پیگیری درخواست</a>
     </section>
 @endsection

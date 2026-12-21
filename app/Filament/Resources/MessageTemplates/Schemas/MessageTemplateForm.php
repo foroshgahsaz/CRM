@@ -88,10 +88,11 @@ class MessageTemplateForm
                 ->label('نگاشت پارامتر الگو')
                 ->keyLabel('متغیر در سامانه')
                 ->valueLabel('نام پارامتر در sms.ir')
-                ->helperText('مثلاً tracking_code → CODE یا otp_code → CODE. اگر خالی بماند از پیش‌فرض همین رویداد استفاده می‌شود.')
+                ->helperText('کلید را بدون آکولاد بنویسید: tracking_code → CODE یا tracking_code → tracking_code. اگر خالی بماند از پیش‌فرض همین رویداد استفاده می‌شود.')
                 ->default(fn (?MessageTemplate $record): array => $record
                     ? SmsIrPattern::parameterMap($record)
                     : [])
+                ->dehydrateStateUsing(fn (mixed $state): array => SmsIrPattern::sanitizeStoredMap(is_array($state) ? $state : []))
                 ->columnSpanFull(),
             TextInput::make('title')
                 ->label('عنوان داخلی')
