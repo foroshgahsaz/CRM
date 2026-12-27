@@ -19,6 +19,8 @@ use App\Models\User;
 use App\Services\NotificationService;
 use App\Services\SettingsService;
 use App\Services\SmsService;
+use App\Services\SystemErrorLogger;
+use Throwable;
 
 class DispatchRequestNotifications
 {
@@ -32,15 +34,23 @@ class DispatchRequestNotifications
     {
         $request = $this->request($event->serviceRequestId);
 
-        $this->notifications->notify(
-            $this->notifications->usersWith('requests.assign')
-                ->concat($this->notifications->usersWith('requests.take_unassigned')),
-            'request.submitted',
-            'درخواست جدید ثبت شد',
-            'درخواست '.$request->tracking_code.' منتظر تخصیص است.',
-            $request,
-            dedupe: 'submitted:'.$request->id,
-        );
+        try {
+            $this->notifications->notify(
+                $this->notifications->usersWith('requests.assign')
+                    ->concat($this->notifications->usersWith('requests.take_unassigned')),
+                'request.submitted',
+                'درخواست جدید ثبت شد',
+                'درخواست '.$request->tracking_code.' منتظر تخصیص است.',
+                $request,
+                dedupe: 'submitted:'.$request->id,
+            );
+        } catch (Throwable $exception) {
+            app(SystemErrorLogger::class)->record($exception, [
+                'listener' => self::class,
+                'handler' => 'handleSubmitted',
+                'service_request_id' => $request->id,
+            ], source: 'notification.panel');
+        }
 
         $this->queueCustomerSms($request, 'request_submitted', 'submitted-sms:'.$request->id, [
             'tracking_code' => $request->tracking_code,
@@ -206,6 +216,15 @@ class DispatchRequestNotifications
             return;
         }
 
-        $this->sms->queue($mobile, $eventKey, $variables, $request->id, $key);
+        try {
+            $this->sms->queue($mobile, $eventKey, $variables, $request->id, $key);
+        } catch (Throwable $exception) {
+            app(SystemErrorLogger::class)->record($exception, [
+                'listener' => self::class,
+                'event_key' => $eventKey,
+                'service_request_id' => $request->id,
+                'idempotency_key' => $key,
+            ], source: 'notification.sms');
+        }
     }
 }
