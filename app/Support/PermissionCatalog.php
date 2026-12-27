@@ -39,6 +39,7 @@ class PermissionCatalog
             'settings.manage' => 'مدیریت تنظیمات',
             'sms_settings.manage' => 'مدیریت پیامک',
             'audit_logs.view' => 'مشاهده سوابق حسابرسی',
+            'system_errors.view' => 'مشاهده مرکز خطاهای سامانه',
             'reports.view' => 'مشاهده گزارش‌ها',
             'sla.manage' => 'مدیریت مهلت رسیدگی',
             'warehouses.manage' => 'تعریف و ویرایش انبار',
@@ -96,6 +97,7 @@ class PermissionCatalog
                 'requests.export',
                 'users.view',
                 'reports.view',
+                'system_errors.view',
                 'sla.manage',
                 'inventory.view',
                 'inventory.allocate',
@@ -131,6 +133,7 @@ class PermissionCatalog
                 'requests.view_sensitive',
                 'reports.view',
                 'audit_logs.view',
+                'system_errors.view',
                 'inventory.view',
             ],
             'warehouse_manager' => [
